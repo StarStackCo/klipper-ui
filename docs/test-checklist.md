@@ -489,3 +489,16 @@ Run by Claude from the S1's state, history and logs plus today's tests; what was
 | Prints since v0.6.1 (11-10) | ⚠️ | 46 jobs: 25 completed, 18 canceled, 3 shutdowns; 36.5 print hours. Shutdowns 11-15 (Dragon PETG) and 11-16 (Mainboard + Pi Case ×2): cause not recoverable, klippy logs only go back to 11-18. 11-20 and today: STOP (webhooks request) |
 | Update Manager | ✅ | All valid, clean, no warnings. It still lists the branches from before today's checkouts (KlipperScreen queue-scroll, klipper-ui main) until its next refresh |
 | Not exercised this cycle | | S1/S2/S3/S4/S6/S7 by hand (no UI safety code changed since v0.6.1 except the setup pages, whose STOP rail shows in Run 19); F4 Mainsail mobile; F9 live tuning; F11 rollback |
+
+## Run NEW new extruder: direction and e-steps (D-NEW new extruder), 2026-11-30 (klipper-ui new-extruder c5bd732, S1 prototype)
+
+Sam's planetary extruder (8:1, Galileo 2 drive gear, two-bearing arm), `rotation_distance` 47.088. PETG at 240 °C, `G1 E… F120` (2 mm/s) over `pi.sh`; Sam marked 120 mm above the inlet and measured what was left.
+
+| Check | Result | Notes |
+|---|---|---|
+| Klipper ready with 8:1 | ✅ | live `configfile`: gear_ratio 8:1, rotation_distance 47.088, microsteps 16 |
+| Direction (10 mm) | ✅ | Down, plastic out of the nozzle |
+| E-steps run 1 (100 mm) | ⚠️ | 14.2 mm left → 105.8 mm moved, no clicking ("works perfect") |
+| E-steps run 2 | ⚠️ | 16.5 mm left → 103.5 mm |
+| E-steps run 3 | ⚠️ | 17.2 mm left → 102.8 mm |
+| Result | ⚠️ | Mean 104.0 mm (+4.0 %), spread 3.0 mm, falling each run. `rotation_distance` from the mean 48.987, from runs 2 and 3 48.571. Not applied yet. Heater off after |

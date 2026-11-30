@@ -502,3 +502,4 @@ Sam's planetary extruder (8:1, Galileo 2 drive gear, two-bearing arm), `rotation
 | E-steps run 2 | ⚠️ | 16.5 mm left → 103.5 mm |
 | E-steps run 3 | ⚠️ | 17.2 mm left → 102.8 mm |
 | Result | ⚠️ | Mean 104.0 mm (+4.0 %), spread 3.0 mm, falling each run. `rotation_distance` from the mean 48.987, from runs 2 and 3 48.571. Not applied yet. Heater off after |
+| Verify at `rotation_distance` 48.99 (deployed, backup `printer.cfg.pre-d144` kept) | ✅ edge | 21 mm left → 99.0 mm (−1.0 %). Runs 2, 3 and this one imply 48.74, 48.41, 48.50: run 1 was the outlier, the track settled. Arm tension unchanged; tension changes the bite depth and so the calibration |

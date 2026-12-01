@@ -521,3 +521,4 @@ Sam's planetary extruder (8:1, Galileo 2 drive gear, two-bearing arm), `rotation
 | PETG reprint at 0.7 A, 10 mm³/s, after the thermistor fix | ✅ | 2026-12-01, same file (cap 10, 235 °C), plate clear (user). Complete in 76 min; clean even on the fastest moves (user); klippy.log: 0 temperature jumps over the whole session |
 | Flow retest 12 mm³/s at 235 °C, 0.7 A, thermistor fixed | ❌ | 100 mm at F299 in 20.4 s skipped (user). Nozzle 233.8 to 236.3 °C at about 2 samples/s, no jumps, heater reached full power. So the 10 mm³/s PETG cap stands at 0.7 A |
 | Flow retest 11 mm³/s at 235 °C, 0.7 A | ✅ | 100 mm at F274 in 22.3 s, clean (user). Nozzle 233.7 to 235.2 °C, no jumps, heater peak 0.81. Limit at 0.7 A and 235 °C: clean at 11, skips at 12 |
+| PETG print at 0.75 A (live 0.765), cap 11 mm³/s | ⏳ | Deployed 2026-12-01. Check on the next PETG print: skips on inner walls and infill, motor heat, temperature jumps |

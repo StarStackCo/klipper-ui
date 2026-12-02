@@ -74,7 +74,7 @@
         "nil"
     ],
     "filament_max_volumetric_speed": [
-        "11"
+        "10"
     ],
     "filament_minimal_purge_on_wipe_tower": [
         "15"
@@ -158,7 +158,7 @@
         "50%"
     ],
     "pressure_advance": [
-        "0.04"
+        "0.105"
     ],
     "reduce_fan_stop_start_freq": [
         "1"

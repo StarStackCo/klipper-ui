@@ -550,3 +550,14 @@ Second printer, the production standard (D-NEW new standard). Toolhead board not
 | Extruder direction | ✅ | 200 °C (78 → 200 in about 40 s), Z raised 10 mm, `M83` `G1 E10 F120`: plastic came out (user). Nozzle off after |
 | Not done yet | | Measuring bed corners (X0/Y0, travel), brush, Z top, PETG fan minimums, fan case, hostname |
 
+### Run NEW new S1 bring-up, part 5: front-left corner (X0 Y0), 2026-12-04 (new S1, 192.168.0.243)
+
+| Check | Result | Notes |
+|---|---|---|
+| X20 Y20 at Z5 | ✅ | About 20 mm from the left and front edges (user): limits lowered to X -2, Y 0 (deploys D-148, D-149; the first edit only matched X) |
+| Stepping to X0 Y0 (10, 5, 0) | ✅ | Clear of the frame at every step (user) |
+| X0 Y0 with endstops 195 / 206, at Z5 | ⚠️ | 2 mm inside on X, 3 mm past the front on Y (user): endstops 197 / 203, homing spot X47 Y182 to stay in place (D-150) |
+| Same at Z1 after `G28 Z` | ⚠️ | Both off the bed: X 2-3 mm, Y 1-2 mm (user; the Z5 reading had parallax): endstops 194.5 / 201.5, homing spot X44.5 Y180.5 (D-151) |
+| Full `G28`, X0 Y0 at Z1 | ✅ | On the corner (user). Travel reaches 2.5 mm left of the bed edge. Read by eye, about ±1 mm |
+| Not done yet | | Back-right corner of the bed, brush, Z top, mesh area, park values, PETG fan minimums, fan case, hostname |
+

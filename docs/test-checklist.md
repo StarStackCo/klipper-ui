@@ -541,5 +541,11 @@ Second printer, the production standard (D-NEW new standard). Toolhead board not
 | Buzz after the fix: extruder, Y, Z, X | ✅ | Each moved only its own motor (user), no driver fault; X `DRV_STATUS 40190000` energized: no flags |
 | Directions (`FORCE_MOVE` +10 mm) | ✅ | X right (toward homing end), Y nozzle further back |
 | `G28 X` | ✅ | Homed at 195.0; user: stopped at the right end with a soft bump. DIAG gpio13 proven, SGTHRS 80 works here |
-| Not done yet | | Y homing (DIAG gpio15), Z homing and the homing spot, extruder direction, measuring bed corners, brush, Z top, PETG fan minimums, fan case, hostname |
+| `G28 Y` | ✅ | Homed at 206.0; user: stopped at the back end. DIAG gpio15 proven |
+| Whine after homing | ⚠️ watch | Loud whine with X and Y homed, from Y (stopped when Y was switched off). Held still: 0.8 A StealthChop quiet, 0.5 A quiet, SpreadCycle whines; homed again: slight noise against the end, quiet 5 mm off it. Not reproduced; no config change. Note what ran before it if it returns |
+| PZ probe tap | ✅ (self-check) | Proven by the touchscreen self-check; polling QUERY_PROBE (about 1.3 reads/s) is too slow to catch a tap |
+| Z direction | ❌ → ✅ | `FORCE_MOVE stepper_z +5` moved nozzle and bed closer (the coil-order fix reversed Z): `dir_pin: !gpio0`, deployed D-147, then +5 moved them apart. Unfixed, homing's 3 mm lift would have pressed the nozzle into the bed |
+| Homing spot X45 Y185 | ✅ | After `G28 X Y`: over the bed, clear of edges, clips and screws (user) |
+| `G28 Z` | ✅ | Heated to 150 °C first (D-131), touched the bed and stopped (user), homed `xyz`, nozzle target back to 0 |
+| Not done yet | | Extruder direction, measuring bed corners (X0/Y0, travel), brush, Z top, PETG fan minimums, fan case, hostname |
 

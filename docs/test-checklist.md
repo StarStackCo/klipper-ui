@@ -576,5 +576,6 @@ Second printer, the production standard (D-NEW new standard). Toolhead board not
 | `NOZZLE_CLEAN` (deploy D-154) | ✅ | Wiped well (user); no errors, ended homed at 150 °C. The re-home went to the homing spot, not `park_x`: the bed box is still empty |
 | Z homing spot moved onto the back flanges | ✅ | Y186, outside the build volume, like the prototype (user; deploy D-155): `G28` touched and stopped (user) |
 | Spots shifted 3 mm (user) | ✅ | Homing X46 Y186, clean spot X128 Y186 (deploy D-156); `G28` homed at X46 Y186, no errors. X128 not exercised yet (needs the bed box) |
-| Not done yet | | Bed box (then `NOZZLE_CLEAN` re-home at X128), first purge line, Orca `printable_area` 180 x 175 vs 180 x 180, Z top, mesh area, park values, PETG fan minimums, fan case, hostname |
+| Spots 10 mm further (user) | ✅ | Homing X56 Y186, clean spot X118 Y186 (deploy D-157); `G28` and `NOZZLE_CLEAN` no errors, both homed Z at X56 Y186 (bed box still empty) |
+| Not done yet | | Bed box (then `NOZZLE_CLEAN` re-home at X118), first purge line, Orca `printable_area` 180 x 175 vs 180 x 180, Z top, mesh area, park values, PETG fan minimums, fan case, hostname |
 

@@ -547,5 +547,6 @@ Second printer, the production standard (D-NEW new standard). Toolhead board not
 | Z direction | ❌ → ✅ | `FORCE_MOVE stepper_z +5` moved nozzle and bed closer (the coil-order fix reversed Z): `dir_pin: !gpio0`, deployed D-147, then +5 moved them apart. Unfixed, homing's 3 mm lift would have pressed the nozzle into the bed |
 | Homing spot X45 Y185 | ✅ | After `G28 X Y`: over the bed, clear of edges, clips and screws (user) |
 | `G28 Z` | ✅ | Heated to 150 °C first (D-131), touched the bed and stopped (user), homed `xyz`, nozzle target back to 0 |
-| Not done yet | | Extruder direction, measuring bed corners (X0/Y0, travel), brush, Z top, PETG fan minimums, fan case, hostname |
+| Extruder direction | ✅ | 200 °C (78 → 200 in about 40 s), Z raised 10 mm, `M83` `G1 E10 F120`: plastic came out (user). Nozzle off after |
+| Not done yet | | Measuring bed corners (X0/Y0, travel), brush, Z top, PETG fan minimums, fan case, hostname |
 

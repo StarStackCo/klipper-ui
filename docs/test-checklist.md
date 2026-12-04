@@ -559,5 +559,9 @@ Second printer, the production standard (D-NEW new standard). Toolhead board not
 | X0 Y0 with endstops 195 / 206, at Z5 | ⚠️ | 2 mm inside on X, 3 mm past the front on Y (user): endstops 197 / 203, homing spot X47 Y182 to stay in place (D-150) |
 | Same at Z1 after `G28 Z` | ⚠️ | Both off the bed: X 2-3 mm, Y 1-2 mm (user; the Z5 reading had parallax): endstops 194.5 / 201.5, homing spot X44.5 Y180.5 (D-151) |
 | Full `G28`, X0 Y0 at Z1 | ✅ | On the corner (user). Travel reaches 2.5 mm left of the bed edge. Read by eye, about ±1 mm |
-| Not done yet | | Back-right corner of the bed, brush, Z top, mesh area, park values, PETG fan minimums, fan case, hostname |
+| X180 Y180 at Z1 (corner layout) | ⚠️ | About 5 mm inside the right and back edges (rough look) |
+| Plate size | ✅ | 188 x 192 mm (user). Layout (user): build area 4 mm from the left, right and back edges, 8 mm from the front for the purge line |
+| X0 Y0 measured carefully at Z1 | ✅ | 2.5 mm right and 2 mm behind the plate's corner: endstops 193 / 195.5, `position_min` X -4 / Y -6, homing spot X43 Y174.5 (same physical place), deploy D-152 |
+| Centered layout at Z1 after full `G28` | ✅ | X0 Y0: 5 mm from the left, 8 from the front; X180 Y180: 4 from the right, 4 from the back (user). Y sums to 192 exactly, X to 189 vs 188 (eye reading): travel is to scale, no further change |
+| Not done yet | | Purge line into negative Y (shared `start_park` / Orca start G-code), Orca `printable_area` 180 x 175 vs 180 x 180, brush, Z top, mesh area, park values, PETG fan minimums, fan case, hostname |
 

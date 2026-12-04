@@ -577,5 +577,7 @@ Second printer, the production standard (D-NEW new standard). Toolhead board not
 | Z homing spot moved onto the back flanges | ✅ | Y186, outside the build volume, like the prototype (user; deploy D-155): `G28` touched and stopped (user) |
 | Spots shifted 3 mm (user) | ✅ | Homing X46 Y186, clean spot X128 Y186 (deploy D-156); `G28` homed at X46 Y186, no errors. X128 not exercised yet (needs the bed box) |
 | Spots 10 mm further (user) | ✅ | Homing X56 Y186, clean spot X118 Y186 (deploy D-157); `G28` and `NOZZLE_CLEAN` no errors, both homed Z at X56 Y186 (bed box still empty) |
-| Not done yet | | Bed box (then `NOZZLE_CLEAN` re-home at X118), first purge line, Orca `printable_area` 180 x 175 vs 180 x 180, Z top, mesh area, park values, PETG fan minimums, fan case, hostname |
+| Bed box D-158 (Y 0 to 186) | ⚠️ | Deployed by a stopped command, never homed with; replaced by D-159 |
+| Bed box 180 x 180 plus 2 mm windows at both spots (user) | ✅ | Z homes in place in the box or within 2 mm of X56 Y186 or X118 Y186, anywhere else at the homing spot (shared `[homing_override]`, 13 positions rendered, prototype unchanged). Branch pushed, `deploy-cfg.sh D-159 --cfg --install` (install stopped at step 9, the update helper's sudo; files were in place, so a firmware restart loaded them). `G28` at X56 Y186; `NOZZLE_CLEAN` re-homed at X118 Y186, no errors |
+| Not done yet | | Update helper step of the install (needs sudo typed by the user), first purge line, Orca `printable_area` 180 x 175 vs 180 x 180, Z top, mesh area, park values, PETG fan minimums, fan case, hostname |
 

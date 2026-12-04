@@ -566,3 +566,15 @@ Second printer, the production standard (D-NEW new standard). Toolhead board not
 | Purge park at Y -4 (this printer only) | ✅ | `[gcode_macro _SS] variable_start_park: [0, -4, 15]` in `config/s1/printer.cfg` (deploy D-153); live `start_park` [0, -4, 15], `purge_mm` still 50 (rest of _SS intact). X0 Y-4 at Z1: over the plate, about 4 mm from the front edge (user). First purge line not printed yet |
 | Not done yet | | First purge line (outside the mesh: watch its squish), Orca `printable_area` 180 x 175 vs 180 x 180, brush, Z top, mesh area, park values, PETG fan minimums, fan case, hostname |
 
+### Run NEW new S1 bring-up, part 6: brush and Z homing spots, 2026-12-04 (new S1, 192.168.0.243)
+
+| Check | Result | Notes |
+|---|---|---|
+| Brush found by jogging at Z15 | ✅ | Behind the plate's back middle: bristles from Y186 to about Y191 at X90 (user), so 5 mm deep, center Y188.5 |
+| Brush height | ✅ | Tip touches the bristles at Z2.5 (user); `brush_z` 2.0 to scrub |
+| Y wipe | ✅ | `wipe_dist_y` 2 on this printer only: the shared 5 would leave the 5 mm brush and drag over the plate's back edge (Y184) |
+| `NOZZLE_CLEAN` (deploy D-154) | ✅ | Wiped well (user); no errors, ended homed at 150 °C. The re-home went to the homing spot, not `park_x`: the bed box is still empty |
+| Z homing spot moved onto the back flanges | ✅ | Y186, outside the build volume, like the prototype (user; deploy D-155): `G28` touched and stopped (user) |
+| Spots shifted 3 mm (user) | ✅ | Homing X46 Y186, clean spot X128 Y186 (deploy D-156); `G28` homed at X46 Y186, no errors. X128 not exercised yet (needs the bed box) |
+| Not done yet | | Bed box (then `NOZZLE_CLEAN` re-home at X128), first purge line, Orca `printable_area` 180 x 175 vs 180 x 180, Z top, mesh area, park values, PETG fan minimums, fan case, hostname |
+

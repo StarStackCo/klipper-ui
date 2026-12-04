@@ -563,5 +563,6 @@ Second printer, the production standard (D-NEW new standard). Toolhead board not
 | Plate size | ✅ | 188 x 192 mm (user). Layout (user): build area 4 mm from the left, right and back edges, 8 mm from the front for the purge line |
 | X0 Y0 measured carefully at Z1 | ✅ | 2.5 mm right and 2 mm behind the plate's corner: endstops 193 / 195.5, `position_min` X -4 / Y -6, homing spot X43 Y174.5 (same physical place), deploy D-152 |
 | Centered layout at Z1 after full `G28` | ✅ | X0 Y0: 5 mm from the left, 8 from the front; X180 Y180: 4 from the right, 4 from the back (user). Y sums to 192 exactly, X to 189 vs 188 (eye reading): travel is to scale, no further change |
-| Not done yet | | Purge line into negative Y (shared `start_park` / Orca start G-code), Orca `printable_area` 180 x 175 vs 180 x 180, brush, Z top, mesh area, park values, PETG fan minimums, fan case, hostname |
+| Purge park at Y -4 (this printer only) | ✅ | `[gcode_macro _SS] variable_start_park: [0, -4, 15]` in `config/s1/printer.cfg` (deploy D-153); live `start_park` [0, -4, 15], `purge_mm` still 50 (rest of _SS intact). X0 Y-4 at Z1: over the plate, about 4 mm from the front edge (user). First purge line not printed yet |
+| Not done yet | | First purge line (outside the mesh: watch its squish), Orca `printable_area` 180 x 175 vs 180 x 180, brush, Z top, mesh area, park values, PETG fan minimums, fan case, hostname |
 

@@ -529,3 +529,17 @@ Second printer, the production standard (D-NEW new standard). Toolhead board not
 | Fan config deployed | ✅ | Live: `cycle_time` 4e-05, `hardware_pwm` True, `off_below` 0.4; 50% runs, 35% request gives speed 0 |
 | Not done yet | | Fan 2 at 100% (probably fine), bed heater, `STEPPER_BUZZ` X and E, X homing on DIAG gpio13, measuring, PETG fan minimums, hostname |
 
+### Run NEW new S1 bring-up, part 4: self-check, motors, X homing (D-NEW motor ports), 2026-12-04 (new S1, now 192.168.0.243)
+
+| Check | Result | Notes |
+|---|---|---|
+| Fan 2 (new model) out of its case | ✅ | Clean at 100/40/50/70%; it scraped in the case: the new fans' blades stick out further, case to be widened (user, Onshape) |
+| Touchscreen first power-up self-check | ✅ | User: all passed (sensors, nozzle tap, heaters, part fan); homing skipped on purpose. Nozzle cooling from 115 °C afterwards, targets 0 |
+| `STEPPER_BUZZ stepper_x` | ✅ | X motor turned; the axis didn't follow at first: X belt slack (user tensioned it) |
+| `STEPPER_BUZZ extruder` (old map, uart 2) | ❌ → ✅ | Shutdown `TMC 'extruder' reports error: DRV_STATUS: 80130090 s2vsa=1 olb=1`, also with the "extruder" unplugged (`801300d0`, a motor still energized). That driver had the Y motor. Coil pairs on X, Y and Z plugs were in the wrong order (user fixed); config corrected (D-NEW motor ports); buzz then clean |
+| UART address map, no motion | ✅ | Enable one driver, read IOIN at every address: X enable → 0, Y → 3 (old map), Z → 1; matched the config, so the swap was in the plugs, not the addresses |
+| Buzz after the fix: extruder, Y, Z, X | ✅ | Each moved only its own motor (user), no driver fault; X `DRV_STATUS 40190000` energized: no flags |
+| Directions (`FORCE_MOVE` +10 mm) | ✅ | X right (toward homing end), Y nozzle further back |
+| `G28 X` | ✅ | Homed at 195.0; user: stopped at the right end with a soft bump. DIAG gpio13 proven, SGTHRS 80 works here |
+| Not done yet | | Y homing (DIAG gpio15), Z homing and the homing spot, extruder direction, measuring bed corners, brush, Z top, PETG fan minimums, fan case, hostname |
+

@@ -1,0 +1,16 @@
+{
+    "from": "User",
+    "inherits": "StarStack S1",
+    "name": "StarStack S1 Prototype",
+    "printable_area": [
+        "0x0",
+        "180x0",
+        "180x175",
+        "0x175"
+    ],
+    "printable_height": "164",
+    "printer_settings_id": "StarStack S1 Prototype",
+    "retract_lift_below": [
+        "163"
+    ]
+}

@@ -48,6 +48,9 @@ Commissioning a printer from scratch, or after a board or wiring change: [commis
   sets temperatures itself; keep `M140 S[...]` and `M104 S0` before `PRINT_START`
   (`config/s1/orca-start-gcode.txt`, D-089, Run 9). Changing PRINT_START's parameters means the user
   re-pastes the start G-code in Orca.
+- **Two Orca printer presets.** `StarStack S1` (new standard, 180 mm cube) and `StarStack S1 Prototype`, which
+  is stored as only its build volume over the main one (`tools/orca_profile.py`). Change shared settings in the
+  main preset only; a bed size or height change goes in the preset of that printer type.
 - **Pressure advance lives per filament in Orca.** The file's `SET_PRESSURE_ADVANCE` overrides printer.cfg
   (0.04 from the PETG profile vs 0.025 in the config, D-094). Tune it in the Orca filament profile.
 - **The slicer owns acceleration.** Orca sends `SET_VELOCITY_LIMIT ACCEL=` thousands of times per print, so

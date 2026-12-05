@@ -1,6 +1,6 @@
 ---
 name: print-job
-description: Slice a model for the StarStack S1 with OrcaSlicer, check the G-code, upload it, queue it or start it. Use whenever a chat on this computer is asked to slice, print, send to the printer, queue or reprint something on the S1 (192.168.0.102, starstack-s1.local), even when the request is about another project (e.g. "print the Saber parts").
+description: Slice a model for a StarStack S1 (the new production S1 or an old prototype) with OrcaSlicer, using the printer preset that matches that printer, check the G-code, upload it, queue it or start it. Use whenever a chat on this computer is asked to slice, print, send to the printer, queue or reprint something on an S1 (prototype 192.168.0.102 starstack-s1.local, new S1 192.168.0.243), even when the request is about another project (e.g. "print the Saber parts").
 ---
 
 # Printing on the StarStack S1
@@ -34,6 +34,19 @@ hand, and never use an `.orca_printer` from Downloads. Use the repo profile.** P
 - Downloads of models need the user's permission (file, source, size), per chat.
 - Show every SSH command and reply (`klipper-ui/scripts/pi.sh '<cmd>'` logs them).
 - Home network only; never handle passwords or keys.
+- **Slice for the printer it will run on.** If the user hasn't said which S1, or it isn't clear from
+  the chat, ask before slicing. Never guess, and never send a file sliced for one to the other.
+
+## 0. Which printer
+| Printer | Address | Orca printer preset | Build volume |
+|---|---|---|---|
+| New S1, the production standard | 192.168.0.243 | `StarStack S1` | 180 x 180 x 180 mm |
+| Old prototype | 192.168.0.102, starstack-s1.local | `StarStack S1 Prototype` | 180 x 175 x 164 mm |
+
+`StarStack S1 Prototype` is stored in the repo as only its build volume on top of `StarStack S1`, so
+it gets every other change made to the main preset. Processes and filaments are shared. Set
+`PRINTER_IP` and `PRESET` from the table and use them in every step below. A file sliced with the
+wrong preset can run off the prototype's bed or stop short of the new S1's height.
 
 ## 1. Slice with the repo profile
 Orca: `C:\Program Files\OrcaSlicer\orca-slicer.exe` (2.4.2). Profile: `klipper-ui/config/s1/orca/`
@@ -43,7 +56,7 @@ Orca: `C:\Program Files\OrcaSlicer\orca-slicer.exe` (2.4.2). Profile: `klipper-u
 
 ```bash
 W="$TEMP/orcat/job1"   # short path: Orca fails on long Windows paths
-python C:/Users/Sam/Documents/StarStack/klipper-ui/tools/orca_profile.py cli "$W" "0.20mm Balanced" "PLA" "High Temp Plate"
+python C:/Users/Sam/Documents/StarStack/klipper-ui/tools/orca_profile.py cli "$W" "0.20mm Balanced" "PLA" "High Temp Plate" "$PRESET"
 "/c/Program Files/OrcaSlicer/orca-slicer.exe" --slice 0 --arrange 1 \
   --load-settings "$W/machine.json;$W/process.json" --load-filaments "$W/filament.json" \
   --outputdir "$W/out" model1.stl model2.stl
@@ -53,8 +66,8 @@ Gotchas (Orca 2.4.2 CLI):
 - Some 3MF files crash the CLI: extract the meshes to STL and slice those.
 - No thumbnails are made from the command line (the screen shows a file icon). Fine.
 - Multi-color or multi-filament jobs: one `--load-filaments` entry per filament, `;`-separated.
-- Check the plate fits (180×175 mm bed, 164 mm tall, per the repo profile) and objects don't touch;
-  `--arrange 1` places them.
+- Check the plate fits the printer's build volume (step 0) and objects don't touch; `--arrange 1`
+  places them.
 
 ### Per-part settings (allowed)
 Sam approved this on 2026-11-03: a job may change settings for particular parts (walls, infill
@@ -87,14 +100,16 @@ parts in an assemble list instead of passing STLs:
 ```bash
 python C:/Users/Sam/Documents/StarStack/klipper-ui/tools/orca_profile.py check "$W/out/plate_1.gcode"
 ```
-It needs a `PRINT_START ... MATERIAL= NOZZLE= PRINTER="StarStack S1"` line and the printer preset
-"StarStack S1". NOT OK means slice again with step 1; never patch the G-code by hand.
+It needs a `PRINT_START ... MATERIAL= NOZZLE= PRINTER="<preset>"` line and a repo printer preset.
+OK alone isn't enough: the `printer` line it prints must be the preset for the target printer
+(step 0). NOT OK, or the wrong preset, means slice again with step 1; never patch the G-code by hand.
+Put the printer in the file name for prototype files (`<name> <material> proto.gcode`).
 Rename the file to something readable (`<name> <material>.gcode`, e.g. `Saber hilt PETG.gcode`).
 
 ## 3. Look at the printer
 ```bash
-curl -s "http://192.168.0.102:7125/printer/objects/query?print_stats=state,filename&save_variables"
-curl -s http://192.168.0.102:7125/server/job_queue/status
+curl -s "http://$PRINTER_IP:7125/printer/objects/query?print_stats=state,filename&save_variables"
+curl -s http://$PRINTER_IP:7125/server/job_queue/status
 ```
 - `print_stats.state`: `printing`/`paused` = busy; `complete`/`cancelled`/`standby` = free (but the
   plate may still hold the last print).
@@ -105,15 +120,15 @@ curl -s http://192.168.0.102:7125/server/job_queue/status
 ## 4. Upload, then queue or start
 Upload only (always safe):
 ```bash
-curl -s -F "file=@$W/out/Saber hilt PETG.gcode" http://192.168.0.102:7125/server/files/upload
+curl -s -F "file=@$W/out/Saber hilt PETG.gcode" http://$PRINTER_IP:7125/server/files/upload
 ```
 The reply says `create_file` even when it replaced an existing file. To confirm a replacement,
 compare the size and time in `/server/files/list?root=gcodes`.
 - **Printer busy and the user wants it next:** add it to the queue. It never starts by itself; the
   touchscreen asks "Plate is clear, start" when the current print ends (D-111).
-  `curl -s -X POST "http://192.168.0.102:7125/server/job_queue/job?filenames=Saber%20hilt%20PETG.gcode"`
+  `curl -s -X POST "http://$PRINTER_IP:7125/server/job_queue/job?filenames=Saber%20hilt%20PETG.gcode"`
 - **Printer free, the user said start, plate clear, right filament:**
-  `curl -s -X POST "http://192.168.0.102:7125/printer/print/start?filename=Saber%20hilt%20PETG.gcode"`
+  `curl -s -X POST "http://$PRINTER_IP:7125/printer/print/start?filename=Saber%20hilt%20PETG.gcode"`
 - Don't use `print=true` on the upload: on a free printer it starts at once, without the
   questions above.
 
@@ -125,7 +140,7 @@ compare the size and time in `/server/files/list?root=gcodes`.
   another roll, keep it out of the queue and ask before starting it once the roll is changed.
 - **Take out anything no longer wanted.** A job left in the queue is offered at the end of the next
   print, and a tap starts it. `<id>` is the `job_id` from the status reply.
-  `curl -s -X DELETE "http://192.168.0.102:7125/server/job_queue/job?job_ids=<id>"`
+  `curl -s -X DELETE "http://$PRINTER_IP:7125/server/job_queue/job?job_ids=<id>"`
 - **Starting a queued job from chat:** take it out of the queue first, then use `print/start`, so it
   can't run twice.
 - The queue lives in Moonraker's memory: a Moonraker restart or power cut empties it.

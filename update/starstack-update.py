@@ -193,7 +193,7 @@ def versions():
         info.get("software_version", ""),
     )
     mcu = None
-    if state in ("ready", "shutdown"):  # shut down (e.g. a sensor unplugged) still knows the board (D-NEW first boot)
+    if state in ("ready", "shutdown"):  # shut down (e.g. a sensor unplugged) still knows the board (D-175)
         mcu = query(["mcu=mcu_version"]).get("mcu", {}).get("mcu_version")
     return state, msg, host, mcu
 

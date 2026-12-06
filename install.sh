@@ -398,7 +398,7 @@ polkit.addRule(function(action, subject) {
 });
 RULE
   # A run at a terminal asks for sudo here, so the rule can be checked and added. Without this, the
-  # password was only asked at step 9 and an interactive install never added the rule (Run NEW part 7).
+  # password was only asked at step 9 and an interactive install never added the rule (Run 26 part 7).
   if [ "$DRY" != 1 ] && [ -t 0 ] && ! { [ -r "$TZ_DIR" ] && [ -x "$TZ_DIR" ]; } && ! sudo -n true 2>/dev/null; then
     echo "   checking the time zone rule (sudo asks for your password once; step 9 reuses it)"
     sudo -v || true    # a wrong password leaves it unknown below; the install goes on
@@ -549,7 +549,7 @@ fi
 say "1/10 Link StarStack macros + Mainsail theme"
 link macros/starstack_macros.cfg starstack_macros.cfg
 link mainsail-theme/.theme .theme
-link config/s1_common.cfg starstack_s1_common.cfg  # shared S1 settings, included by S1 printer.cfg files (D-NEW shared config)
+link config/s1_common.cfg starstack_s1_common.cfg  # shared S1 settings, included by S1 printer.cfg files (D-174)
 link update/versions.conf starstack-updates.conf  # before step 3 includes it in moonraker.conf
 say "2/10 Check printer.cfg"
 printer_cfg_check

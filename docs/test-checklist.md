@@ -490,9 +490,9 @@ Run by Claude from the S1's state, history and logs plus today's tests; what was
 | Update Manager | ✅ | All valid, clean, no warnings. It still lists the branches from before today's checkouts (KlipperScreen queue-scroll, klipper-ui main) until its next refresh |
 | Not exercised this cycle | | S1/S2/S3/S4/S6/S7 by hand (no UI safety code changed since v0.6.1 except the setup pages, whose STOP rail shows in Run 19); F4 Mainsail mobile; F9 live tuning; F11 rollback |
 
-## Run NEW new S1 bring-up: blank card to flashed board, 2026-11-26 (klipper-ui claude/printer-flash-test-346061, new S1 at 192.168.1.161)
+## Run 26 new S1 bring-up: blank card to flashed board, 2026-11-26 (klipper-ui claude/printer-flash-test-346061, new S1 at 192.168.1.161)
 
-Second printer, the production standard (D-NEW new standard). Toolhead board not connected. Each step with the user's OK.
+Second printer, the production standard (D-172). Toolhead board not connected. Each step with the user's OK.
 
 | Check | Result | Notes |
 |---|---|---|
@@ -507,7 +507,7 @@ Second printer, the production standard (D-NEW new standard). Toolhead board not
 | `deploy-cfg.sh` reports the real state | ❌ → ✅ | It said "ready" before the range check fired a few seconds later; now looks again after 6 s and reported `shutdown` on a second deploy |
 | Not done yet | | Toolhead board, heaters, motors (`STEPPER_BUZZ` for X and E directions), X homing on DIAG gpio13, measuring the bed, brush, Z top; hostname |
 
-### Run NEW new S1 bring-up, part 2: port path and first-boot flash (D-NEW port path, D-NEW first boot), 2026-11-26 (klipper-ui 51ead41, new S1)
+### Run 26 new S1 bring-up, part 2: port path and first-boot flash (D-176, D-175), 2026-11-26 (klipper-ui 51ead41, new S1)
 
 | Check | Result | Notes |
 |---|---|---|
@@ -517,26 +517,26 @@ Second printer, the production standard (D-NEW new standard). Toolhead board not
 | Helper `--flash` with Klipper shut down | ✅ | Built, flashed through Katapult (162 pages verified), "Board firmware updated to v0.13.0-501", result "flashed"; Klipper back in shutdown (sensor still unplugged) |
 | Time from flash to done | ⚠️ → fixed | 2 min wait for ready that can't come; now stops at ready or shutdown (not yet on the S1) |
 
-### Run NEW new S1 bring-up, part 3: toolhead wiring, fans, nozzle heater (D-NEW part fan rate), 2026-11-27 (new S1)
+### Run 26 new S1 bring-up, part 3: toolhead wiring, fans, nozzle heater (D-177), 2026-11-27 (new S1)
 
 | Check | Result | Notes |
 |---|---|---|
 | Toolhead connected, Klipper starts | ❌ → ✅ | Shut down: nozzle -94 °C and bed -109 °C (both open), PZ 5V LED off, a part fan running on the hotend fan line (shutdown runs gpio16 at 100%). With the toolhead unplugged the bed read 23 °C. Cause: the hat-to-toolhead cable was backwards at the hat (user). Fixed: ready, nozzle 23.3 °C, bed 23.6 °C, PZ LED on, `QUERY_PROBE` open |
-| Part fans | ❌ → ✅ | Fan 1 screamed and stopped; scratched turned by hand (bearing). Fan 2 (new model) the same at 50%. Fan 3 pinched wire. Fan 4 still with reversed red/black: did not spin; rewired: spun 1 s at 50% and stalled with a whine, steady at 100% on both connectors. The new model needs 25 kHz (D-NEW part fan rate): 20 Hz and 500 Hz none steady at 30/50/70%; 25 kHz all run, 30% clicks, 35% clean; floor 40% |
+| Part fans | ❌ → ✅ | Fan 1 screamed and stopped; scratched turned by hand (bearing). Fan 2 (new model) the same at 50%. Fan 3 pinched wire. Fan 4 still with reversed red/black: did not spin; rewired: spun 1 s at 50% and stalled with a whine, steady at 100% on both connectors. The new model needs 25 kHz (D-177): 20 Hz and 500 Hz none steady at 30/50/70%; 25 kHz all run, 30% clicks, 35% clean; floor 40% |
 | Fan plug wire order | ⚠️ | Production part and heatsink fans come with red and black swapped against the working fan; user re-pinned them. Commissioning step added |
 | Heatsink fan (new model, re-pinned) | ✅ | 100% as soon as the nozzle has a target; user: only the heatsink fan ran |
 | Nozzle heater | ✅ | 24 → 55 °C in about 12 s, peak 57.4 °C, held about 56 °C (prototype PID; PID tune later) |
 | Fan config deployed | ✅ | Live: `cycle_time` 4e-05, `hardware_pwm` True, `off_below` 0.4; 50% runs, 35% request gives speed 0 |
 | Not done yet | | Fan 2 at 100% (probably fine), bed heater, `STEPPER_BUZZ` X and E, X homing on DIAG gpio13, measuring, PETG fan minimums, hostname |
 
-### Run NEW new S1 bring-up, part 4: self-check, motors, X homing (D-NEW motor ports), 2026-12-04 (new S1, now 192.168.0.243)
+### Run 26 new S1 bring-up, part 4: self-check, motors, X homing (D-178), 2026-12-04 (new S1, now 192.168.0.243)
 
 | Check | Result | Notes |
 |---|---|---|
 | Fan 2 (new model) out of its case | ✅ | Clean at 100/40/50/70%; it scraped in the case: the new fans' blades stick out further, case to be widened (user, Onshape) |
 | Touchscreen first power-up self-check | ✅ | User: all passed (sensors, nozzle tap, heaters, part fan); homing skipped on purpose. Nozzle cooling from 115 °C afterwards, targets 0 |
 | `STEPPER_BUZZ stepper_x` | ✅ | X motor turned; the axis didn't follow at first: X belt slack (user tensioned it) |
-| `STEPPER_BUZZ extruder` (old map, uart 2) | ❌ → ✅ | Shutdown `TMC 'extruder' reports error: DRV_STATUS: 80130090 s2vsa=1 olb=1`, also with the "extruder" unplugged (`801300d0`, a motor still energized). That driver had the Y motor. Coil pairs on X, Y and Z plugs were in the wrong order (user fixed); config corrected (D-NEW motor ports); buzz then clean |
+| `STEPPER_BUZZ extruder` (old map, uart 2) | ❌ → ✅ | Shutdown `TMC 'extruder' reports error: DRV_STATUS: 80130090 s2vsa=1 olb=1`, also with the "extruder" unplugged (`801300d0`, a motor still energized). That driver had the Y motor. Coil pairs on X, Y and Z plugs were in the wrong order (user fixed); config corrected (D-178); buzz then clean |
 | UART address map, no motion | ✅ | Enable one driver, read IOIN at every address: X enable → 0, Y → 3 (old map), Z → 1; matched the config, so the swap was in the plugs, not the addresses |
 | Buzz after the fix: extruder, Y, Z, X | ✅ | Each moved only its own motor (user), no driver fault; X `DRV_STATUS 40190000` energized: no flags |
 | Directions (`FORCE_MOVE` +10 mm) | ✅ | X right (toward homing end), Y nozzle further back |
@@ -550,7 +550,7 @@ Second printer, the production standard (D-NEW new standard). Toolhead board not
 | Extruder direction | ✅ | 200 °C (78 → 200 in about 40 s), Z raised 10 mm, `M83` `G1 E10 F120`: plastic came out (user). Nozzle off after |
 | Not done yet | | Measuring bed corners (X0/Y0, travel), brush, Z top, PETG fan minimums, fan case, hostname |
 
-### Run NEW new S1 bring-up, part 5: front-left corner (X0 Y0), 2026-12-04 (new S1, 192.168.0.243)
+### Run 26 new S1 bring-up, part 5: front-left corner (X0 Y0), 2026-12-04 (new S1, 192.168.0.243)
 
 | Check | Result | Notes |
 |---|---|---|
@@ -566,7 +566,7 @@ Second printer, the production standard (D-NEW new standard). Toolhead board not
 | Purge park at Y -4 (this printer only) | ✅ | `[gcode_macro _SS] variable_start_park: [0, -4, 15]` in `config/s1/printer.cfg` (deploy D-153); live `start_park` [0, -4, 15], `purge_mm` still 50 (rest of _SS intact). X0 Y-4 at Z1: over the plate, about 4 mm from the front edge (user). First purge line not printed yet |
 | Not done yet | | First purge line (outside the mesh: watch its squish), Orca `printable_area` 180 x 175 vs 180 x 180, brush, Z top, mesh area, park values, PETG fan minimums, fan case, hostname |
 
-### Run NEW new S1 bring-up, part 6: brush and Z homing spots, 2026-12-04 (new S1, 192.168.0.243)
+### Run 26 new S1 bring-up, part 6: brush and Z homing spots, 2026-12-04 (new S1, 192.168.0.243)
 
 | Check | Result | Notes |
 |---|---|---|
@@ -586,7 +586,7 @@ Second printer, the production standard (D-NEW new standard). Toolhead board not
 | First print: 3DBenchy, Overture PLA, 0.20mm Balanced (`print-job`, repo profile, check OK) | ❌ | First start canceled by a wrong PETG answer at the filament check (user); `loaded_material` set back to PLA, restarted. `PRINT_START` ran through: nozzle clean at X92, mesh (range 0.35 mm, same shape as after the tram), purge line at Y -4 looked good (user). Printing at 3% after 165 s. Peeled off the textured PEI side; canceled (user). Cause not known yet: the PLA profile turns the part fan to 100% at layer 2 (fan off on layer 1, `full_fan_speed_layer` 0, minimum 100%) and this unit's fans are stronger than the prototype's; plate cleanliness and first layer squish not checked |
 | Not done yet | | Moved to part 7 |
 
-### Run NEW new S1 bring-up, part 7: Y and E driver slots swapped, 2026-12-04 (new S1, 192.168.0.243)
+### Run 26 new S1 bring-up, part 7: Y and E driver slots swapped, 2026-12-04 (new S1, 192.168.0.243)
 
 | Check | Result | Notes |
 |---|---|---|
@@ -614,7 +614,7 @@ Second printer, the production standard (D-NEW new standard). Toolhead board not
 | Full install by the user (`ssh -t ... "bash ~/klipper-ui/install.sh --printer=s1"`, user typed both passwords; `./install.sh` failed: the file isn't executable, the README runs it with bash) | ⚠️ | All 10 steps ran, Klipper ready. Update helper installed and enabled (`starstack-update.service`, `/usr/local/lib/starstack/starstack-update.py`, 2026-12-06 00:13 UTC). Time zone rule not added: step 4 checks it before step 9's sudo prompt, so it printed "not checked (needs sudo)"; the Pi is still on UTC |
 | `install.sh` asks for sudo at the time zone step when run at a terminal | ✅ | `tz_install` and `tz_rule_state` run on the Pi with a stub sudo (no real sudo, nothing changed): under `script` (a terminal) it asked once, then added the rule; with no terminal (pi.sh) it printed "not checked (needs sudo)" as before. `bash -n` OK. Real run by the user after D-169: step 4 printed the new line and asked for sudo once, then "ok: touchscreen can set the time zone" (the rule was already in place and matched, so an earlier run had added it); step 9 didn't ask again. `timedatectl set-timezone UTC --no-ask-password` as biqu through pi.sh: allowed, so the rule works. Pi still on UTC |
 | Preset check accepts the right file on the new S1 | ✅ | `3DBenchy Overture PLA.gcode` (sliced as `StarStack S1`) started: past the file and filament checks to `stage` bed (heating) within 2 s, no error card; canceled on purpose, heaters back to 0 |
-| Bench hostnames (D-NEW hostnames) | ✅ | Prototype renamed by the user with sudo: `starstack-s1-prototype`. New S1: user's interactive install added the updated rule, then through pi.sh as biqu `hostnamectl set-hostname starstack-s1 --no-ask-password` and `systemctl restart avahi-daemon --no-ask-password` worked (was `bigtreetech-cb1`). From the PC: `starstack-s1.local` reaches the new S1, `starstack-s1-prototype.local` the prototype, `bigtreetech-cb1.local` gone. The Pi has no `avahi-resolve` (told the fork session). New S1's `/etc/hosts` still lists `bigtreetech-cb1` (harmless, `myhostname` resolves the new name) |
+| Bench hostnames (D-183) | ✅ | Prototype renamed by the user with sudo: `starstack-s1-prototype`. New S1: user's interactive install added the updated rule, then through pi.sh as biqu `hostnamectl set-hostname starstack-s1 --no-ask-password` and `systemctl restart avahi-daemon --no-ask-password` worked (was `bigtreetech-cb1`). From the PC: `starstack-s1.local` reaches the new S1, `starstack-s1-prototype.local` the prototype, `bigtreetech-cb1.local` gone. The Pi has no `avahi-resolve` (told the fork session). New S1's `/etc/hosts` still lists `bigtreetech-cb1` (harmless, `myhostname` resolves the new name) |
 | `G28 X Z` from X90 Y90 Z10 after D-171 (review fix: X or Y homed in the same `G28` means go to the homing spot) | ✅ | X homed (X193), then the head went to X56 Y186 before touching Z, ended X56 Y186 Z3, reply ok, no error. Before the fix the template read X90 Y90 before `G28 X` and would have probed past the plate edge. `G28 Y Z` not run: same condition |
 | Not done yet | | Prototypes: deploy this branch (preset check, probe and homing changes, installer fix) and reslice their files with `StarStack S1 Prototype`; the Pi's password (typed into a chat). Done or dropped (user, 2026-12-05): fans and fan case fixed; back flange support can't be changed (the 0.05 probe tolerance and the mesh cover it) |
 

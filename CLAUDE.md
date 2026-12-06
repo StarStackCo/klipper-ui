@@ -50,7 +50,7 @@ changing anything there, read `../KlipperScreen-starstack/CLAUDE.md` first; its 
 - Shut the Pi down before unplugging it; a hard power loss corrupted a repo on the Pi (Q-045, D-035).
 - `config/s1/` is the production standard, `config/s1-proto/` the old prototypes (stress-test machines). Both
   include `config/s1_common.cfg`: shared changes go there, per-printer values in their `printer.cfg`.
-  `deploy-cfg.sh` only deploys `config/<type>/` to a Pi of that printer type (D-NEW shared config, type guard).
+  `deploy-cfg.sh` only deploys `config/<type>/` to a Pi of that printer type (D-174, D-173).
   Values marked `NEW-S1` are not measured yet: no `NOZZLE_CLEAN` or print until none remain.
 - Moonraker `trusted_clients` must list every private range, never one subnet (D-102).
 - Mainsail isn't pinned (B-12) and anyone on the network can control the printer (B-13).

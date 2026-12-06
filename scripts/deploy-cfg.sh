@@ -39,7 +39,7 @@ if [ "$STATE" = printing ] || [ "$STATE" = paused ]; then echo "A print is $STAT
 
 if [ -n "$CFG" ]; then
   echo "== 2. printer.cfg from ${CFG#"$ROOT"/} (backup ~/printer_data/config/$BAK)"
-  # Printer type guard (D-NEW type guard): config/<type>/printer.cfg only goes on a Pi installed with
+  # Printer type guard (D-173): config/<type>/printer.cfg only goes on a Pi installed with
   # install.sh --printer=<type> (/var/lib/starstack/printer); config/bench only on a Pi with no type.
   WANT=$(basename "$(dirname "$CFG")"); [ "$WANT" = bench ] && WANT=""
   PIINFO=$("$PI" "cat /var/lib/starstack/printer 2>/dev/null; echo; [ -e ~/printer_data/config/starstack_s1_common.cfg ] && echo has-common; ls /dev/serial/by-id/ 2>/dev/null | grep -q '$PROTO_SERIAL' && echo proto-board; true")

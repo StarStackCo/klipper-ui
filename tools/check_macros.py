@@ -61,7 +61,7 @@ for path in sorted(glob.glob(os.path.join(ROOT, "config", "*", "printer.cfg")) +
                     ast.literal_eval(value)
                 except (ValueError, SyntaxError) as e:
                     errors.append(f"{name} [{sec}] {key}: not a valid literal ({e})")
-    # D-NEW shared config: a printer.cfg on the shared file must not override its safety limits
+    # D-174: a printer.cfg on the shared file must not override its safety limits
     if "[include starstack_s1_common.cfg]" in text:
         for sec in cp.sections():
             for key in SAFETY_LIMITS & set(cp.options(sec)):

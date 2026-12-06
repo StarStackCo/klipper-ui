@@ -29,10 +29,10 @@ Commissioning a printer from scratch, or after a board or wiring change: [commis
 - **Moonraker `trusted_clients` lists every private range**: `10.0.0.0/8`, `172.16.0.0/12`,
   `192.168.0.0/16`, `169.254.0.0/16`, `127.0.0.0/8`, `FE80::/10` (plus `::1/128`). Never one subnet: that
   locked the user out three times. Supersedes D-014's single `192.168.0.0/24` (D-102).
-- **`config/s1/` is the production standard**, the old prototype is `config/s1-proto/` (D-NEW new standard,
+- **`config/s1/` is the production standard**, the old prototype is `config/s1-proto/` (D-172,
   replaces D-102 point 3). Values marked `NEW-S1` are safe starting values until measured on the new
   printer. Published dimensions and specs: check the claude.ai project, don't assume.
-- **Shared vs per-printer (D-NEW shared config).** A change every S1 should get goes in `config/s1_common.cfg`
+- **Shared vs per-printer (D-174).** A change every S1 should get goes in `config/s1_common.cfg`
   (reaches the printers with the next klipper-ui update, so it needs a bench or S1 run before release, like
   macros). Only per-printer values (serial, motor ports, travel, z_offset, SGTHRS, mesh area, park, brush,
   homing spot) go in `config/<type>/printer.cfg`. Never put an option SAVE_CONFIG writes (PID, `z_offset`)

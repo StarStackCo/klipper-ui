@@ -265,7 +265,7 @@ def test_manual_undo_leaves_config_alone(real_undo):
     ("error", "MCU Protocol error", "v0.13.0-501", None, True),
     ("error", "Unable to open serial port", "v0.13.0-501", None, False),
     ("ready", "", "", "v0.12.0", False),
-    # D-NEW first boot: shut down by something else (unplugged sensor) but the board answered
+    # D-175: shut down by something else (unplugged sensor) but the board answered
     ("shutdown", "MCU 'mcu' shutdown: ADC out of range", "v0.13.0-501", "v0.12.0-100", True),
     ("shutdown", "MCU 'mcu' shutdown: ADC out of range", "v0.13.0-501", "v0.13.0-501", False),
     ("shutdown", "MCU 'mcu' shutdown: ADC out of range", "v0.13.0-501", None, False),

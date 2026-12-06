@@ -165,6 +165,8 @@ D-001..D-060 (2026-10-04 to 2026-10-05): [archive/DECISIONS-D001-D060.md](archiv
 
 ## Build / deploy log
 
+D-147 to D-171 in this log (2026-11-26 to 12-05, branch claude/printer-flash-test-346061) are deploy backup labels, not decisions; that branch's decisions are D-172 to D-185.
+
 | Date | Increment | Branch/PR | Deployed? | Regression result | Notes |
 |---|---|---|---|---|---|
 | 2026-12-05 | **Review follow-ups** (Run 26 part 7): `[homing_override]` goes to the homing spot whenever X or Y is homed in the same `G28`; Katapult clone pinned to 3b973a4; prototype preset left out of the customers' bundle | klipper-ui claude/printer-flash-test-346061 4706e00 (pushed) | ✅ new S1 192.168.0.243, user OK; `deploy-cfg.sh D-171 --install --branch claude/printer-flash-test-346061` (undo: check out bf17d66 on the Pi) | ✅ ready, Pi checkout at 4706e00, live `[homing_override]` has the new condition; `G28 X Z` from X90 Y90 went to X56 Y186 before the Z touch | D-171 is only a label |

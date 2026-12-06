@@ -656,3 +656,12 @@ Driven remotely with the bench test helper; 8 screenshots were kept by the hostn
 | Prototype: `3DBenchy PETG proto.gcode` (`StarStack S1 Prototype`, PETG) through `PRINT_START` | ⚠️ | Heating, home at X45 Y185, clean ran; soak skipped by the user. First mesh point X10 Y10: "No trigger on probe after full movement" (down to Z -5); the retry re-homed and passed with one tolerance retry at X90 Y170. Printing about 10 min in. User: a long hard PETG string hung from the nozzle after hours hot in the earlier tests and set the probe off in the air until removed. Not a config change: mesh area, probe speed and homing spot are as before |
 | Both prints | Canceled | By the user (going to bed): S1 at about 9 min of printing, prototype at about 5. Neither counts as the release print yet |
 | Not done yet | | Repeat both: new S1 on the plate's other side or another sheet, prototype with a clean nozzle; check the prototype plate's front-left corner for a mark from the X10 Y10 no-trigger |
+
+## Run NEW homing spot: back flange X56 vs X60 vs bed center on the new S1, 2026-12-06 (new S1 192.168.0.243 on 4706e00 code)
+
+| Check | Result | Notes |
+|---|---|---|
+| User looked at the homing spot after `G28` | ⚠️ | X56 Y186 is right on the edge of the back flange's support; jogged at Z5 to X60, which sits more over it (user) |
+| `PROBE_ACCURACY SAMPLES=5` at X56 Y186, X60 Y186, X90 Y90, two rounds, steady 150 °C (`_PROBE_HOT FORCE=1`), Z homed once at X56 | ✅ | Round 1 ranges: X56 0.146 (first touch 0.145 deep, then four within 0.004), X60 0.021 (first touch 0.02 deep), center 0.0044. Round 2: X56 0.0038 (avg 0.1446), X60 0.0031 (avg 0.1425), center 0.0025 (avg -0.2369). No measurable difference between the two spots; the deep touches were the first after heating. A real `G28 Z` at X60 not run (the override sends the head to X56 from there) |
+| Z0 from that `G28` vs the probe at the same spot | ⚠️ | Touches at X56 read +0.14 after homing there: that homing touch went about 0.14 deeper than a settled one. Homing has no tolerance retry; the mesh absorbs most of a Z0 error (D-181). Not repeated yet: five `G28 Z` in a row would show whether it happens every time |
+| `_HOME_SPOT` x 60 deployed, `G28` and `NOZZLE_CLEAN` | | Pending the user's OK to deploy |

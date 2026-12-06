@@ -648,7 +648,7 @@ Driven remotely with the bench test helper; 8 screenshots were kept by the hostn
 | Rename without the polkit rule | Not run | Would need the prototype changed; unit test only |
 | Restored | ✅ | Name `starstack-s1`, touchscreen on `starstack` 94dcf6e9 at Home, test helper off and its files removed, test branch deleted |
 
-## Run NEW release prints: a Benchy on each printer before v0.8.0, 2026-12-06 (new S1 192.168.0.243 on 4706e00 code, prototype 192.168.0.102 on dev c5f2f65)
+## Run 29: a Benchy on each printer before v0.8.0, 2026-12-06 (new S1 192.168.0.243 on 4706e00 code, prototype 192.168.0.102 on dev c5f2f65)
 
 | Check | Result | Notes |
 |---|---|---|
@@ -657,7 +657,7 @@ Driven remotely with the bench test helper; 8 screenshots were kept by the hostn
 | Both prints | Canceled | By the user (going to bed): S1 at about 9 min of printing, prototype at about 5. Neither counts as the release print yet |
 | Not done yet | | Repeat both: new S1 on the plate's other side or another sheet, prototype with a clean nozzle; check the prototype plate's front-left corner for a mark from the X10 Y10 no-trigger |
 
-## Run NEW homing spot: back flange X56 vs X60 vs bed center on the new S1, 2026-12-06 (new S1 192.168.0.243 on 4706e00 code)
+## Run 30: back flange X56 vs X60 vs bed center on the new S1, 2026-12-06 (new S1 192.168.0.243 on 4706e00 code)
 
 | Check | Result | Notes |
 |---|---|---|

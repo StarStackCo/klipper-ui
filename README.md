@@ -110,7 +110,8 @@ are left for you to remove.
 | `dev` | Work happens here. Bench-test with `scripts/pi-install.sh --branch dev` / `scripts/ks-update.sh --branch dev` |
 | `main` | Stable, what printers install. Updated only by pull request from `dev` after the bench checklist (`docs/test-checklist.md`) |
 
-From a PC with SSH access to the bench Pi (`scripts/pi.sh` logs every command to `logs/`):
+From a PC with SSH access to the bench Pi (`scripts/pi.sh` logs every command to `logs/`). Set `PI_HOST` first,
+e.g. `PI_HOST=biqu@192.168.0.124` (the scripts have no default printer, because its address can change):
 
 | Script | What |
 |---|---|

@@ -4,7 +4,8 @@
 # Log: logs/ssh-YYYY-MM-DD.log (git-ignored: contains network details)
 set -o pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-HOST="${PI_HOST:-biqu@192.168.0.102}"
+# No default: the router can move both printers, so a default would silently reach the wrong one.
+HOST="${PI_HOST:?set PI_HOST, e.g. PI_HOST=biqu@192.168.0.124 (new S1) or biqu@192.168.0.117 (prototype); confirm with curl http://<ip>:7125/printer/info}"
 KEY="${PI_KEY:-$HOME/.ssh/klipper_ui_ed25519}"
 LOG="$ROOT/logs/ssh-$(date +%F).log"
 mkdir -p "$ROOT/logs"

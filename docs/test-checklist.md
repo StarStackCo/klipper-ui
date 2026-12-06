@@ -647,3 +647,12 @@ Driven remotely with the bench test helper; 8 screenshots were kept by the hostn
 | Clash warning with a second `starstack-s1` on the network | Not run | No second printer with that name; unit test only |
 | Rename without the polkit rule | Not run | Would need the prototype changed; unit test only |
 | Restored | ✅ | Name `starstack-s1`, touchscreen on `starstack` 94dcf6e9 at Home, test helper off and its files removed, test branch deleted |
+
+## Run NEW release prints: a Benchy on each printer before v0.8.0, 2026-12-06 (new S1 192.168.0.243 on 4706e00 code, prototype 192.168.0.102 on dev c5f2f65)
+
+| Check | Result | Notes |
+|---|---|---|
+| New S1: `3DBenchy Overture PLA.gcode` (`StarStack S1`, PLA) through `PRINT_START` | ⚠️ | Every stage ran (bed, nozzle 185, home at X56 Y186, clean, cool 150, mesh, final 205), printing about 6 min in. First mesh failed at X20 Y20: touches 0.003 and -0.146, all 5 tolerance retries exceeded 0.05; the retry re-homed and passed (each point within 0.004 mm, range -0.08 to +0.27). User: the smooth side has a divot at that corner from a crash during the first setup, likely the cause; next try on the other side or another sheet |
+| Prototype: `3DBenchy PETG proto.gcode` (`StarStack S1 Prototype`, PETG) through `PRINT_START` | ⚠️ | Heating, home at X45 Y185, clean ran; soak skipped by the user. First mesh point X10 Y10: "No trigger on probe after full movement" (down to Z -5); the retry re-homed and passed with one tolerance retry at X90 Y170. Printing about 10 min in. User: a long hard PETG string hung from the nozzle after hours hot in the earlier tests and set the probe off in the air until removed. Not a config change: mesh area, probe speed and homing spot are as before |
+| Both prints | Canceled | By the user (going to bed): S1 at about 9 min of printing, prototype at about 5. Neither counts as the release print yet |
+| Not done yet | | Repeat both: new S1 on the plate's other side or another sheet, prototype with a clean nozzle; check the prototype plate's front-left corner for a mark from the X10 Y10 no-trigger |

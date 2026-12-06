@@ -657,7 +657,7 @@ Driven remotely with the bench test helper; 8 screenshots were kept by the hostn
 | Both prints | Canceled | By the user (going to bed): S1 at about 9 min of printing, prototype at about 5. Neither counts as the release print yet |
 | Not done yet | | Repeat both: new S1 on the plate's other side or another sheet, prototype with a clean nozzle; check the prototype plate's front-left corner for a mark from the X10 Y10 no-trigger |
 
-## Run 30: back flange X56 vs X60 vs bed center on the new S1, 2026-12-06 (new S1 192.168.0.243 on 4706e00 code)
+## Run 30: back flange X56 vs X60 vs bed center on the new S1, 2026-12-06 (new S1 192.168.0.243 on 4706e00 code; last row on the f32721e printer.cfg)
 
 | Check | Result | Notes |
 |---|---|---|

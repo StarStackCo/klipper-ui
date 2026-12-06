@@ -472,7 +472,9 @@ helper_install() {
       [ "$(cat "$UPD_PRINTER" 2>/dev/null)" = "$PRINTER" ] || do_ "echo '$PRINTER' > '$UPD_PRINTER'"
       # the helper flashes through Katapult's flashtool (D-083); a fresh CB1 image doesn't have it
       if grep -q '^method: *katapult' "$REPO/config/$PRINTER/firmware.conf" && [ ! -d "$HOME/katapult" ]; then
-        do_ "git clone -q https://github.com/Arksine/katapult '$HOME/katapult'"; echo "   katapult flashtool cloned to ~/katapult"
+        # pinned to the commit tested on the new S1 (v0.0.1-115, 2026-10-01; review 2026-12-05), like Klipper's pin (D-087)
+        do_ "git clone -q https://github.com/Arksine/katapult '$HOME/katapult' && git -C '$HOME/katapult' checkout -q 3b973a485388b4ef0f9efef46f78152e302aea8e"
+        echo "   katapult flashtool cloned to ~/katapult (pinned 3b973a4)"
       fi
     else
       echo "   no config/$PRINTER/firmware.conf in klipper-ui: board firmware updates stay off"

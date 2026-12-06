@@ -14,7 +14,8 @@ pack, cli and install merge it onto its parent, so it keeps every change made to
       filament/process the G-code was sliced with take the exact values from the G-code's
       CONFIG_BLOCK; other filaments take their parent from Orca's system profiles on this PC.
   python tools/orca_profile.py pack
-      Write config/s1/orca/StarStack-S1.orca_printer (File > Import > Import Preset Bundle).
+      Write config/s1/orca/StarStack-S1.orca_printer (File > Import > Import Preset Bundle), the
+      customers' bundle: without presets stored as differences (the in-house prototype one).
   python tools/orca_profile.py cli DIR [process] [filament] [plate] [printer]
       Write machine/process/filament JSON with "type" for orca-slicer --load-settings into DIR.
       printer: "StarStack S1" (default, 180 mm cube) or "StarStack S1 Prototype".
@@ -204,7 +205,9 @@ def stem(path):
 
 def pack():
     target = os.path.join(OUT, "StarStack-S1.orca_printer")
-    files = list(presets())
+    # the bundle is what customers import: only the standard's presets. Presets stored as differences (the
+    # in-house StarStack S1 Prototype) reach in-house PCs through install (review 2026-12-05)
+    files = [(f, p) for f, p in presets() if not derived(f, stem(p))]
     structure = {
         "bundle_id": "StarStack S1",
         "bundle_type": "printer config bundle",

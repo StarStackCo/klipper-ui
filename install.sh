@@ -23,7 +23,8 @@
 #      webcam streamer and Wi-Fi keepalive when they're switched off)
 #   4. Switches ~/KlipperScreen to the StarStack fork (re-clones if the git folder is damaged),
 #      installs the Public Sans font and selects the starstack theme; sudo: a polkit rule so the
-#      touchscreen's first power-up setup can set the time zone (nothing else)
+#      touchscreen's first power-up setup can set the time zone and the hostname, and restart avahi
+#      so the new name is announced (nothing else)
 #   5. Applies Mainsail UI settings + macro groups + dashboard panel order (Moonraker database)
 #   6. USB stick import: plugging in a stick copies new G-code files into the print jobs folder
 #      (udev rule + service, asks for your password once via sudo; skip with --no-usb)
@@ -374,16 +375,24 @@ fastboot_remove() {
 TZ_DIR=/etc/polkit-1/rules.d
 TZ_RULE=$TZ_DIR/50-starstack-timezone.rules
 
-tz_install() {  # polkit: the printer user may set the time zone (only that), no password
+tz_install() {  # polkit: the printer user may set the time zone and hostname, restart avahi (only that), no password
   local tmp have
   if [ ! -d "$TZ_DIR" ]; then
     echo "   no polkit rules folder: the touchscreen can't set the time zone"; return
   fi
   tmp=$(mktemp)
   cat > "$tmp" <<RULE
-// StarStack klipper-ui install.sh: the touchscreen's setup sets the time zone without a password
+// StarStack klipper-ui install.sh: the touchscreen's setup sets the time zone and the hostname
+// without a password, and restarts avahi so the new name is announced on the network
 polkit.addRule(function(action, subject) {
-    if (action.id == "org.freedesktop.timedate1.set-timezone" && subject.user == "$(id -un)") {
+    if (subject.user != "$(id -un)") { return polkit.Result.NOT_HANDLED; }
+    if (action.id == "org.freedesktop.timedate1.set-timezone" ||
+        action.id == "org.freedesktop.hostname1.set-static-hostname" ||
+        action.id == "org.freedesktop.hostname1.set-hostname") {
+        return polkit.Result.YES;
+    }
+    if (action.id == "org.freedesktop.systemd1.manage-units" &&
+        action.lookup("unit") == "avahi-daemon.service" && action.lookup("verb") == "restart") {
         return polkit.Result.YES;
     }
 });
@@ -396,7 +405,7 @@ RULE
   fi
   have=$(tz_rule_state "$tmp")
   if [ "$have" = same ]; then
-    echo "   ok: touchscreen can set the time zone"
+    echo "   ok: touchscreen can set the time zone and hostname"
   elif [ "$have" = unknown ]; then
     # the rules folder is root-only and sudo needs a password nobody can type here (pi.sh, --dry-run)
     echo "   time zone rule not checked (needs sudo): run install.sh yourself to add it"
@@ -406,7 +415,7 @@ RULE
   else
     echo "   adding the time zone rule (sudo may ask for your password)"
     do_ "sudo install -o root -g root -m 644 '$tmp' '$TZ_RULE'"
-    echo "   touchscreen can set the time zone (polkit rule)"
+    echo "   touchscreen can set the time zone and hostname (polkit rule)"
   fi
   rm -f "$tmp"
 }

@@ -49,9 +49,10 @@ it gets every other change made to the main preset. Processes and filaments are 
 wrong preset can run off the prototype's bed or stop short of the new S1's height.
 
 The router hands out the addresses, so they can change (both did on 2026-12-06, from .243 and .102).
-Before slicing, confirm the printer by name: `curl -s http://$PRINTER_IP:7125/printer/info` must say
-`"hostname":"starstack-s1"` or `"starstack-s1-prototype"`. If an address doesn't answer or names the
-other printer, ask the user for the current address and update this table.
+Before slicing, and again before uploading or starting in a later chat, confirm the printer by name:
+`curl -s http://$PRINTER_IP:7125/printer/info` must say `"hostname":"starstack-s1"` or
+`"starstack-s1-prototype"`. If an address doesn't answer or names the other printer, ask the user for
+the current address, and tell them this table needs fixing on a branch (D-133); don't edit it here.
 
 ## 1. Slice with the repo profile
 Orca: `C:\Program Files\OrcaSlicer\orca-slicer.exe` (2.4.2). Profile: `klipper-ui/config/s1/orca/`

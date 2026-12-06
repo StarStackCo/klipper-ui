@@ -616,5 +616,16 @@ Second printer, the production standard (D-172). Toolhead board not connected. E
 | Preset check accepts the right file on the new S1 | ✅ | `3DBenchy Overture PLA.gcode` (sliced as `StarStack S1`) started: past the file and filament checks to `stage` bed (heating) within 2 s, no error card; canceled on purpose, heaters back to 0 |
 | Bench hostnames (D-183) | ✅ | Prototype renamed by the user with sudo: `starstack-s1-prototype`. New S1: user's interactive install added the updated rule, then through pi.sh as biqu `hostnamectl set-hostname starstack-s1 --no-ask-password` and `systemctl restart avahi-daemon --no-ask-password` worked (was `bigtreetech-cb1`). From the PC: `starstack-s1.local` reaches the new S1, `starstack-s1-prototype.local` the prototype, `bigtreetech-cb1.local` gone. The Pi has no `avahi-resolve` (told the fork session). New S1's `/etc/hosts` still lists `bigtreetech-cb1` (harmless, `myhostname` resolves the new name) |
 | `G28 X Z` from X90 Y90 Z10 after D-171 (review fix: X or Y homed in the same `G28` means go to the homing spot) | ✅ | X homed (X193), then the head went to X56 Y186 before touching Z, ended X56 Y186 Z3, reply ok, no error. Before the fix the template read X90 Y90 before `G28 X` and would have probed past the plate edge. `G28 Y Z` not run: same condition |
-| Not done yet | | Prototypes: deploy this branch (preset check, probe and homing changes, installer fix) and reslice their files with `StarStack S1 Prototype`; the Pi's password (typed into a chat). Done or dropped (user, 2026-12-05): fans and fan case fixed; back flange support can't be changed (the 0.05 probe tolerance and the mesh cover it) |
+| Not done yet | | Moved to Run NEW prototype update. The Pi's password (typed into a chat). Done or dropped (user, 2026-12-05): fans and fan case fix |
 
+## Run NEW prototype update: dev on the old prototype, 2026-12-05 (klipper-ui dev c5f2f65, prototype 192.168.0.102)
+
+| Check | Result | Notes |
+|---|---|---|
+| Effective config, live v0.7.0 file vs dev (`s1_common.cfg` + `config/s1-proto/printer.cfg`), key by key | ✅ | Only the planned changes: `[homing_override]`, `_PROBE_HOT`, tolerance 0.3 to 0.05, new `_SS` preset and `_HOME_SPOT`. Extruder, travel, brush, mesh 10 to 170, PID unchanged |
+| Install on dev with `--printer=s1-proto` (user, interactive) | ✅ | All 10 steps; shared file linked; time zone and hostname rule added; firmware kept at the host's Klipper version; Klipper ready |
+| Deploy `config/s1-proto/printer.cfg` | ✅ | Type guard passed (s1-proto), SAVE_CONFIG kept, ready, no klippy errors; live values as in the repo |
+| Refuses a file sliced for the new S1 (`Benchy S1 refuse test.gcode`, `StarStack S1`, PLA) | ✅ | Cancelled at once, bed and nozzle targets 0: "The file was sliced for another printer (file StarStack S1, this printer StarStack S1 Prototype)" |
+| Accepts a file sliced for it (`3DBenchy PETG proto.gcode`, `StarStack S1 Prototype`, PETG loaded) | ✅ | Past the file and filament checks to `stage` bed (heating to 80) within 2 s, no error; canceled on purpose, heaters 0 |
+| Files on the prototype the check now refuses | ⚠️ | 100 of 189 have `PRINTER="StarStack S1"` (sliced before the Prototype preset, with the old 180 x 175 x 164 volume, so they'd fit, but the name no longer matches). 80 have no `PRINT_START` and 7 have no `PRINTER=`: unchanged (they skip the check). Reslicing waits for the user's choice |
+| Not done yet | | Reslice or retire the 100 old-name files; the Pi's password (typed into a chat) |

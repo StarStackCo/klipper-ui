@@ -1,6 +1,6 @@
 ---
 name: print-job
-description: Slice a model for a StarStack S1 (the new production S1 or an old prototype) with OrcaSlicer, using the printer preset that matches that printer, check the G-code, upload it, queue it or start it. Use whenever a chat on this computer is asked to slice, print, send to the printer, queue or reprint something on an S1 (prototype 192.168.0.102 starstack-s1.local, new S1 192.168.0.243), even when the request is about another project (e.g. "print the Saber parts").
+description: Slice a model for a StarStack S1 (the new production S1 or an old prototype) with OrcaSlicer, using the printer preset that matches that printer, check the G-code, upload it, queue it or start it. Use whenever a chat on this computer is asked to slice, print, send to the printer, queue or reprint something on an S1 (prototype 192.168.0.102, new S1 192.168.0.243; always by IP), even when the request is about another project (e.g. "print the Saber parts").
 ---
 
 # Printing on the StarStack S1
@@ -40,8 +40,8 @@ hand, and never use an `.orca_printer` from Downloads. Use the repo profile.** P
 ## 0. Which printer
 | Printer | Address | Orca printer preset | Build volume |
 |---|---|---|---|
-| New S1, the production standard | 192.168.0.243 | `StarStack S1` | 180 x 180 x 180 mm |
-| Old prototype | 192.168.0.102, starstack-s1.local | `StarStack S1 Prototype` | 180 x 175 x 164 mm |
+| New S1, the production standard | 192.168.0.243 (starstack-s1.local) | `StarStack S1` | 180 x 180 x 180 mm |
+| Old prototype | 192.168.0.102 (starstack-s1-prototype.local) | `StarStack S1 Prototype` | 180 x 175 x 164 mm |
 
 `StarStack S1 Prototype` is stored in the repo as only its build volume on top of `StarStack S1`, so
 it gets every other change made to the main preset. Processes and filaments are shared. Set

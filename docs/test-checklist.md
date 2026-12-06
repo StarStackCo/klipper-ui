@@ -630,3 +630,20 @@ Second printer, the production standard (D-172). Toolhead board not connected. E
 | Files on the prototype the check now refuses | ⚠️ | 100 of 189 have `PRINTER="StarStack S1"` (sliced before the Prototype preset, with the old 180 x 175 x 164 volume, so they'd fit, but the name no longer matches). 80 have no `PRINT_START` and 7 have no `PRINTER=`: unchanged (they skip the check). Reslicing waits for the user's choice |
 | Old files moved out of the way (user: reslice when needed, remove all the old files; move, not delete) | ✅ | Moonraker `files/move`: 177 files plus the `Camp` and `Demo Parts` folders into `gcodes/old/`, 0 failures. Top level now holds only `3DBenchy PETG proto.gcode`; 189 files in all, 188 under `old/`. Nothing deleted. An old file is resliced with the Prototype preset when it's wanted (print-job skill) |
 | Not done yet | | The Pi's password (typed into a chat) |
+
+## Run 28 hostname step: touchscreen printer name step on the new S1 (D-183), 2026-12-06 (KlipperScreen-starstack claude/hostname-setup-f7c8d8 5a296f0a as a local bundle, klipper-ui rule from D-183, new S1 192.168.0.243)
+
+Driven remotely with the bench test helper; 8 screenshots were kept by the hostname session. Fork PR StarStackCo/KlipperScreen-starstack#22, merged into fork dev as 7b29b6fb.
+
+| Check | Result | Notes |
+|---|---|---|
+| Name page | ✅ | Shows "Optional", the current address and a grayed-out Rename; about 85 px spare, enough for the 2-line clash warning |
+| Skip | ✅ | Went on to Self-check; name stayed `starstack-s1` |
+| Typing | ✅ | "Bench Test 1!" became `starstack-s1-bench-test-1.local`; the typing page fits above the keyboard with STOP visible |
+| Confirm, Go back | ✅ | Dialog shows the new address; Go back left the name unchanged |
+| Rename | ✅ | Hostname changed, avahi restarted, green "Renamed" message, setup moved on. The PC reached `starstack-s1-bench-test-1.local`; `starstack-s1.local` stopped answering |
+| Back after renaming | ✅ | Shows the new address, Rename grayed out |
+| No false clash warning | ✅ | Back on `starstack-s1`, the only answer was the printer's own address; the query also found the prototype at 192.168.0.102 |
+| Clash warning with a second `starstack-s1` on the network | Not run | No second printer with that name; unit test only |
+| Rename without the polkit rule | Not run | Would need the prototype changed; unit test only |
+| Restored | ✅ | Name `starstack-s1`, touchscreen on `starstack` 94dcf6e9 at Home, test helper off and its files removed, test branch deleted |

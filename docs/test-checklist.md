@@ -616,9 +616,9 @@ Second printer, the production standard (D-172). Toolhead board not connected. E
 | Preset check accepts the right file on the new S1 | ✅ | `3DBenchy Overture PLA.gcode` (sliced as `StarStack S1`) started: past the file and filament checks to `stage` bed (heating) within 2 s, no error card; canceled on purpose, heaters back to 0 |
 | Bench hostnames (D-183) | ✅ | Prototype renamed by the user with sudo: `starstack-s1-prototype`. New S1: user's interactive install added the updated rule, then through pi.sh as biqu `hostnamectl set-hostname starstack-s1 --no-ask-password` and `systemctl restart avahi-daemon --no-ask-password` worked (was `bigtreetech-cb1`). From the PC: `starstack-s1.local` reaches the new S1, `starstack-s1-prototype.local` the prototype, `bigtreetech-cb1.local` gone. The Pi has no `avahi-resolve` (told the fork session). New S1's `/etc/hosts` still lists `bigtreetech-cb1` (harmless, `myhostname` resolves the new name) |
 | `G28 X Z` from X90 Y90 Z10 after D-171 (review fix: X or Y homed in the same `G28` means go to the homing spot) | ✅ | X homed (X193), then the head went to X56 Y186 before touching Z, ended X56 Y186 Z3, reply ok, no error. Before the fix the template read X90 Y90 before `G28 X` and would have probed past the plate edge. `G28 Y Z` not run: same condition |
-| Not done yet | | Moved to Run NEW prototype update. The Pi's password (typed into a chat). Done or dropped (user, 2026-12-05): fans and fan case fix |
+| Not done yet | | Moved to Run 27 prototype update. The Pi's password (typed into a chat). Done or dropped (user, 2026-12-05): fans and fan case fix |
 
-## Run NEW prototype update: dev on the old prototype, 2026-12-05 (klipper-ui dev c5f2f65, prototype 192.168.0.102)
+## Run 27 prototype update: dev on the old prototype, 2026-12-05 (klipper-ui dev c5f2f65, prototype 192.168.0.102)
 
 | Check | Result | Notes |
 |---|---|---|

@@ -82,6 +82,20 @@ RESTARTS = [
     "sudo systemctl kill klipper",
     "bash ~/klipper-ui/install.sh --printer=s1",
     "sudo ./install.sh",
+    "sudo -n bash ~/klipper-ui/install.sh",
+    "cd ~/klipper-ui && sudo -n ./install.sh",
+    "sudo -E ./install.sh",
+    "nohup bash install.sh",
+    "FOO=1 ./install.sh",
+    "env X=1 ./install.sh",
+    "/bin/bash install.sh",
+    "source install.sh",
+    "timeout 60 sudo reboot",
+    "sudo reboot;",
+    "reboot&",
+    "(reboot)",
+    "{ reboot; }",
+    "if true; then reboot; fi",
     "curl -s -X POST 'localhost:7125/machine/update/client?name=mainsail'",
     "cd ~/klipper-ui && git checkout dev && ./install.sh",
 ]
@@ -112,7 +126,9 @@ def test_reads_are_never_checked(tmp_path):
                     "grep SAVE_CONFIG ~/printer_data/config/printer.cfg",
                     "curl -s localhost:7125/printer/info", "curl -s localhost:7125/machine/update/status",
                     "cat ~/klipper-ui/install.sh", "grep -n halt ~/printer_data/logs/klippy.log",
-                    "dmesg | grep -i reboot", "journalctl -u klipper | grep -i restart"]:
+                    "dmesg | grep -i reboot", "echo reboot", "echo pseudo reboot", "ls ~/klipper-ui/install.sh",
+                    "tail -n 5 ~/klipper-ui/install.sh", "grep -n 'reboot' ~/printer_data/logs/klippy.log",
+                    "undo reboot", "journalctl -u klipper | grep -i restart"]:
         proc, ran = run_pi(tmp_path, command, state=BUSY)
         assert proc.returncode == 0 and ran == [command]
 

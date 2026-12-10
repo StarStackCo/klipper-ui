@@ -16,13 +16,15 @@ mkdir -p "$LOGDIR"
 
 # Case-insensitive: Klipper upper-cases G-code, so script=restart is a restart too. Deliberately not matched:
 # printer/emergency_stop, which must work during a print, and reads such as machine/update/status or cat install.sh.
-# Where a command starts: line start, after ; & | ( {, or after then/do/else; sudo, nohup, env, timeout and VAR=1 may come first.
-CMDPOS='(^|[;&|({]| then| do| else) *((sudo( +-[A-Za-z]+)*|nohup|exec|command|env|timeout +[0-9]+|[A-Za-z_]+=[^ ;&|]*) +)*'
-RESTARTISH='systemctl[^;&|]*(restart|stop|reload|reboot|poweroff|kill)|(^|[;&| ])(sudo +)?service +[^;&|]*(restart|stop)|script[^;|]*(FIRMWARE_RESTART|RESTART|SAVE_CONFIG)|printer/(firmware_)?restart|server/restart|machine/(reboot|shutdown)|machine/update/(full|system|klipper|moonraker|client|refresh|recover|rollback)|services/(restart|stop)|'"$CMDPOS"'(/usr)?(/sbin/)?(reboot|shutdown|poweroff|halt)( |;|&|\)|$)|'"$CMDPOS"'((((/[^ ;&|]*/)?(ba|z)?sh|source|\.) +[^;&|]*)|(\./|[^ ;&|]*/)?)install\.sh|git[^;&|]* (checkout|switch|reset|pull)( |$)'
+# Where a command starts: line start, after ; & | ( {, after then/do/else or the quote of a shell -c string; sudo (with options), nohup, env, setsid,
+# time, nice, timeout and VAR=1 may come first. A guard against accidents, not a security boundary: exotic wrappers can still slip by.
+CMDPOS='(^|[;&|({]| then| do| else|(ba|z|da)?sh +(-[A-Za-z]+ +)*-[A-Za-z]*c +["'"'"']) *(((/usr/bin/)?sudo( +(-u +[A-Za-z0-9_.-]+|-[A-Za-z]+|--[A-Za-z-]+(=[^ ]*)?|--))*|nohup|exec|command|env|setsid|time|nice( +-n +[0-9]+)?|timeout +[0-9]+|[A-Za-z_]+=[^ ;&|]*) +)*'
+RESTARTISH='systemctl[^;&|]*(restart|stop|reload|reboot|poweroff|kill)|(^|[;&| ])(sudo +)?service +[^;&|]*(restart|stop)|script[^;|]*(FIRMWARE_RESTART|RESTART|SAVE_CONFIG)|printer/(firmware_)?restart|server/restart|machine/(reboot|shutdown)|machine/update/(full|system|klipper|moonraker|client|refresh|recover|rollback)|services/(restart|stop)|'"$CMDPOS"'(/usr)?(/s?bin/)?(reboot|shutdown|poweroff|halt)( |;|&|\)|"|'"'"'|$)|'"$CMDPOS"'((((/[^ ;&|]*/)?(ba|z)?sh|source|\.) +[^;&|]*)|(\./|[^ ;&|]*/)?)install\.sh|git[^;&|]* (checkout|switch|reset|pull)( |$)'
 # Prints busy (printing or paused), idle (a known idle state), notready (Moonraker's 503: Klipper isn't up, so nothing can
 # be printing), unreachable, httpNNN or unknown. Only idle and notready let a restart through.
 PROBE='r=$(curl -s -m 5 -w "\n%{http_code}" "http://localhost:7125/printer/objects/query?print_stats") || { echo unreachable; exit 0; }; code=$(echo "$r" | tail -n 1); if [ "$code" = 503 ]; then echo notready; elif [ "$code" != 200 ]; then echo "http$code"; elif echo "$r" | grep -Eq "\"state\": ?\"(printing|paused)\""; then echo busy; elif echo "$r" | grep -Eq "\"state\": ?\"(standby|complete|cancelled|error)\""; then echo idle; else echo unknown; fi'
-if printf '%s' "$1" | grep -Eiq "$RESTARTISH" && [ -z "${PI_UNCHECKED_RESTART:-}" ]; then
+# bash -n install.sh only syntax-checks, so it is not a restart.
+if printf '%s' "$1" | grep -Eiq "$RESTARTISH" && ! printf '%s' "$1" | grep -Eq '^(ba)?sh +-n +[^;&|]*$' && [ -z "${PI_UNCHECKED_RESTART:-}" ]; then
   STATE=$(ssh -n -i "$KEY" -o BatchMode=yes -o ConnectTimeout=10 "$HOST" "$PROBE" 2>/dev/null | tr -d '[:space:]')
   if [ "$STATE" != idle ] && [ "$STATE" != notready ]; then
     MSG="Refused: this command restarts or changes something on the Pi and the print state is '${STATE:-unreadable}', not idle. Wait for the print to end."

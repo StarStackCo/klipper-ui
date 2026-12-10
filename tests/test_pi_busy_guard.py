@@ -96,6 +96,20 @@ RESTARTS = [
     "(reboot)",
     "{ reboot; }",
     "if true; then reboot; fi",
+    "sudo bash -c 'reboot'",
+    'bash -c "reboot"',
+    'sudo sh -c "sleep 1; reboot"',
+    "sudo -u root reboot",
+    "sudo -u root -n reboot",
+    "sudo -- reboot",
+    "sudo --non-interactive reboot",
+    "sudo -n -- ./install.sh",
+    "/usr/bin/sudo reboot",
+    "sudo nice reboot",
+    "setsid reboot",
+    "time reboot",
+    "sudo /usr/bin/reboot",
+    'bash -lc "sudo reboot"',
     "curl -s -X POST 'localhost:7125/machine/update/client?name=mainsail'",
     "cd ~/klipper-ui && git checkout dev && ./install.sh",
 ]
@@ -128,7 +142,7 @@ def test_reads_are_never_checked(tmp_path):
                     "cat ~/klipper-ui/install.sh", "grep -n halt ~/printer_data/logs/klippy.log",
                     "dmesg | grep -i reboot", "echo reboot", "echo pseudo reboot", "ls ~/klipper-ui/install.sh",
                     "tail -n 5 ~/klipper-ui/install.sh", "grep -n 'reboot' ~/printer_data/logs/klippy.log",
-                    "undo reboot", "journalctl -u klipper | grep -i restart"]:
+                    "undo reboot", "bash -n ~/klipper-ui/install.sh", "sh -n install.sh", "journalctl -u klipper | grep -i restart"]:
         proc, ran = run_pi(tmp_path, command, state=BUSY)
         assert proc.returncode == 0 and ran == [command]
 

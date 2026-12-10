@@ -14,7 +14,7 @@ pytestmark = pytest.mark.skipif(BASH is None, reason="needs bash")
 STUB = """#!/bin/sh
 for last; do :; done
 case "$last" in
-  *print_stats*) sh -c "$last" ;;
+  "r=\\$(curl"*) sh -c "$last" ;;
   *) echo "$last" >> "$STUB_LOG"; echo "ran" ;;
 esac
 """
@@ -25,13 +25,18 @@ printf '%s\\n%s' "$STUB_BODY" "$STUB_CODE"
 """
 
 
-IDLE = ("""{"result": {"status": {"print_stats": {"state": "standby"}}}}""", "200")
+def _state(name):
+    return ("""{"result": {"status": {"print_stats": {"state": "%s"}}}}""" % name, "200")
+
+
+IDLES = [_state(n) for n in ("standby", "complete", "cancelled", "error")]
+IDLE = IDLES[0]
 NOTREADY = ('{"error": {"code": 503, "message": "Klippy Host not connected"}}', "503")
-BUSY = ("""{"result": {"status": {"print_stats": {"state": "printing"}}}}""", "200")
-PAUSED = ("""{"result": {"status": {"print_stats": {"state": "paused"}}}}""", "200")
+BUSY = _state("printing")
+PAUSED = _state("paused")
 DOWN = ("FAIL", "")
 BAD = [("<html>502 Bad Gateway print_stats</html>", "502"), ("""{"error": "print_stats broke"}""", "200"),
-       ("", "200"), ("""{"result": {"status": {"print_stats": {"state": "weird"}}}}""", "200")]
+       ("", "200"), _state("weird")]
 
 
 def run_pi(tmp_path, command, state=IDLE, extra_env=None):
@@ -72,6 +77,12 @@ RESTARTS = [
     "curl -s 'localhost:7125/printer/gcode/script?script=FIRMWARE_RESTART'",
     "curl -s 'localhost:7125/printer/gcode/script?script=SAVE_CONFIG'",
     "sudo reboot",
+    "sudo -n shutdown -h now",
+    "echo x | sudo poweroff",
+    "sudo systemctl kill klipper",
+    "bash ~/klipper-ui/install.sh --printer=s1",
+    "sudo ./install.sh",
+    "curl -s -X POST 'localhost:7125/machine/update/client?name=mainsail'",
     "cd ~/klipper-ui && git checkout dev && ./install.sh",
 ]
 
@@ -85,7 +96,7 @@ def test_refused_unless_idle(tmp_path, command, state):
 
 
 @pytest.mark.parametrize("command", RESTARTS)
-@pytest.mark.parametrize("state", [IDLE, NOTREADY])
+@pytest.mark.parametrize("state", IDLES + [NOTREADY])
 def test_allowed_when_idle(tmp_path, command, state):
     proc, ran = run_pi(tmp_path, command, state=state)
     assert proc.returncode == 0 and ran == [command]
@@ -99,7 +110,9 @@ def test_emergency_stop_is_never_blocked(tmp_path):
 def test_reads_are_never_checked(tmp_path):
     for command in ["tail -n 50 ~/printer_data/logs/klippy.log", "systemctl status klipper",
                     "grep SAVE_CONFIG ~/printer_data/config/printer.cfg",
-                    "curl -s localhost:7125/printer/info"]:
+                    "curl -s localhost:7125/printer/info", "curl -s localhost:7125/machine/update/status",
+                    "cat ~/klipper-ui/install.sh", "grep -n halt ~/printer_data/logs/klippy.log",
+                    "dmesg | grep -i reboot", "journalctl -u klipper | grep -i restart"]:
         proc, ran = run_pi(tmp_path, command, state=BUSY)
         assert proc.returncode == 0 and ran == [command]
 

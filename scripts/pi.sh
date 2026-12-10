@@ -15,8 +15,8 @@ LOG="$LOGDIR/ssh-$(date +%F).log"
 mkdir -p "$LOGDIR"
 
 # Case-insensitive: Klipper upper-cases G-code, so script=restart is a restart too. Deliberately not matched:
-# printer/emergency_stop, which must work during a print.
-RESTARTISH='systemctl[^;&|]*(restart|stop|reload|reboot|poweroff)|(^|[;&| ])(sudo +)?service +[^;&|]*(restart|stop)|script[^;|]*(FIRMWARE_RESTART|RESTART|SAVE_CONFIG)|printer/(firmware_)?restart|server/restart|machine/(reboot|shutdown|update)|services/(restart|stop)|(^|[;&| /])(sudo +)?(reboot|shutdown|poweroff|halt)( |$)|install\.sh|git[^;&|]* (checkout|switch|reset|pull)( |$)'
+# printer/emergency_stop, which must work during a print, and reads such as machine/update/status or cat install.sh.
+RESTARTISH='systemctl[^;&|]*(restart|stop|reload|reboot|poweroff|kill)|(^|[;&| ])(sudo +)?service +[^;&|]*(restart|stop)|script[^;|]*(FIRMWARE_RESTART|RESTART|SAVE_CONFIG)|printer/(firmware_)?restart|server/restart|machine/(reboot|shutdown)|machine/update/(full|system|klipper|moonraker|client|refresh|recover|rollback)|services/(restart|stop)|(^|[;&|]) *(sudo( +-[a-z]+)* +)?(/usr)?(/sbin/)?(reboot|shutdown|poweroff|halt)( |$)|(^|[;&|]) *(sudo +)?((ba)?sh +[^;&|]*|(\./|[^ ;&|]*/)?)install\.sh|git[^;&|]* (checkout|switch|reset|pull)( |$)'
 # Prints busy (printing or paused), idle (a known idle state), notready (Moonraker's 503: Klipper isn't up, so nothing can
 # be printing), unreachable, httpNNN or unknown. Only idle and notready let a restart through.
 PROBE='r=$(curl -s -m 5 -w "\n%{http_code}" "http://localhost:7125/printer/objects/query?print_stats") || { echo unreachable; exit 0; }; code=$(echo "$r" | tail -n 1); if [ "$code" = 503 ]; then echo notready; elif [ "$code" != 200 ]; then echo "http$code"; elif echo "$r" | grep -Eq "\"state\": ?\"(printing|paused)\""; then echo busy; elif echo "$r" | grep -Eq "\"state\": ?\"(standby|complete|cancelled|error)\""; then echo idle; else echo unknown; fi'

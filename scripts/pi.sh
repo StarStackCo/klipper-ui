@@ -23,8 +23,14 @@ RESTARTISH='systemctl[^;&|]*(restart|stop|reload|reboot|poweroff|kill)|(^|[;&| ]
 # Prints busy (printing or paused), idle (a known idle state), notready (Moonraker's 503: Klipper isn't up, so nothing can
 # be printing), unreachable, httpNNN or unknown. Only idle and notready let a restart through.
 PROBE='r=$(curl -s -m 5 -w "\n%{http_code}" "http://localhost:7125/printer/objects/query?print_stats") || { echo unreachable; exit 0; }; code=$(echo "$r" | tail -n 1); if [ "$code" = 503 ]; then echo notready; elif [ "$code" != 200 ]; then echo "http$code"; elif echo "$r" | grep -Eq "\"state\": ?\"(printing|paused)\""; then echo busy; elif echo "$r" | grep -Eq "\"state\": ?\"(standby|complete|cancelled|error)\""; then echo idle; else echo unknown; fi'
-# bash -n install.sh only syntax-checks, so it is not a restart.
-if printf '%s' "$1" | grep -Eiq "$RESTARTISH" && ! printf '%s' "$1" | grep -Eq '^(ba)?sh +-n +[^;&|]*$' && [ -z "${PI_UNCHECKED_RESTART:-}" ]; then
+# bash -n install.sh only syntax-checks, so it is not a restart. Only a one-line command counts: grep reads a second
+# line (bash -n x, newline, sudo reboot) as a separate command, so a multi-line command is never exempt.
+SYNTAX_ONLY=0
+case "$1" in
+  *$'\n'*) ;;
+  *) if printf '%s' "$1" | grep -Eq '^(ba)?sh +-n +[^;&|]*( +2>&1)?$'; then SYNTAX_ONLY=1; fi ;;
+esac
+if printf '%s' "$1" | grep -Eiq "$RESTARTISH" && [ "$SYNTAX_ONLY" = 0 ] && [ -z "${PI_UNCHECKED_RESTART:-}" ]; then
   STATE=$(ssh -n -i "$KEY" -o BatchMode=yes -o ConnectTimeout=10 "$HOST" "$PROBE" 2>/dev/null | tr -d '[:space:]')
   if [ "$STATE" != idle ] && [ "$STATE" != notready ]; then
     MSG="Refused: this command restarts or changes something on the Pi and the print state is '${STATE:-unreadable}', not idle. Wait for the print to end."

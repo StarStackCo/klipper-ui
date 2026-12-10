@@ -110,6 +110,9 @@ RESTARTS = [
     "time reboot",
     "sudo /usr/bin/reboot",
     'bash -lc "sudo reboot"',
+    "bash -n install.sh\nsudo reboot",
+    "sh -n x\nsystemctl restart klipper",
+    "bash -n install.sh && bash install.sh",
     "curl -s -X POST 'localhost:7125/machine/update/client?name=mainsail'",
     "cd ~/klipper-ui && git checkout dev && ./install.sh",
 ]
@@ -127,7 +130,7 @@ def test_refused_unless_idle(tmp_path, command, state):
 @pytest.mark.parametrize("state", IDLES + [NOTREADY])
 def test_allowed_when_idle(tmp_path, command, state):
     proc, ran = run_pi(tmp_path, command, state=state)
-    assert proc.returncode == 0 and ran == [command]
+    assert proc.returncode == 0 and "\n".join(ran) == command  # a multi-line command is logged line by line
 
 
 def test_emergency_stop_is_never_blocked(tmp_path):
@@ -142,7 +145,7 @@ def test_reads_are_never_checked(tmp_path):
                     "cat ~/klipper-ui/install.sh", "grep -n halt ~/printer_data/logs/klippy.log",
                     "dmesg | grep -i reboot", "echo reboot", "echo pseudo reboot", "ls ~/klipper-ui/install.sh",
                     "tail -n 5 ~/klipper-ui/install.sh", "grep -n 'reboot' ~/printer_data/logs/klippy.log",
-                    "undo reboot", "bash -n ~/klipper-ui/install.sh", "sh -n install.sh", "journalctl -u klipper | grep -i restart"]:
+                    "undo reboot", "bash -n ~/klipper-ui/install.sh", "bash -n install.sh 2>&1", "sh -n install.sh", "journalctl -u klipper | grep -i restart"]:
         proc, ran = run_pi(tmp_path, command, state=BUSY)
         assert proc.returncode == 0 and ran == [command]
 

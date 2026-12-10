@@ -22,7 +22,8 @@ changing anything there, read `../KlipperScreen-starstack/CLAUDE.md` first; its 
   when anything is unclear (PLAN section 7). Least invasive layer first: theme, then macros, then code (PLAN 3).
 - Reviews (yours, `/code-review`, a subagent's) follow `REVIEW.md`.
 - Macro changes: `python tools/check_macros.py` (CI runs it too) and an update to the macro safety review.
-- Reach the Pi only through `scripts/pi.sh` (logs to `logs/`) and show every command and reply in chat.
+- Reach the Pi over SSH only through `scripts/pi.sh` (logs to `logs/`) and show every command and reply in chat.
+  Moonraker HTTP calls from this PC, as in `print-job`, go straight to port 7125.
   Claude never handles passwords, keys or tokens; the user types sudo and Wi-Fi passwords (D-007, D-008).
 - Skills: `printer-config` (any config, macro or tuning change), `release` (dev to stable), `print-job` (slice, check, upload, queue or start a print; `~/.claude/skills/print-job/` on this PC is a junction to this folder, so every chat loads this one file; D-119).
 
@@ -54,7 +55,7 @@ changing anything there, read `../KlipperScreen-starstack/CLAUDE.md` first; its 
   Values marked `NEW-S1` are not measured yet: no `NOZZLE_CLEAN` or print until none remain.
 - Moonraker `trusted_clients` must list every private range, never one subnet (D-102).
 - Mainsail isn't pinned (B-12) and anyone on the network can control the printer (B-13).
-- The S1 bed is about 2 mm out of level, left side high since the 11-18 rewire (mesh at 5 mm/s, paper-checked, Run 22); tram it. The PZ misses the bed when the toolhead cable is tight: keep a big loop (same Run). Meshes before D-134 had false triggers: don't tram from them.
+- The old prototype's bed is about 2 mm out of level, left side high since the 11-18 rewire (mesh at 5 mm/s, paper-checked, Run 22, before the new S1 existed); tram it. The new S1's bed is not measured for this. The PZ misses the bed when the toolhead cable is tight: keep a big loop (same Run). Meshes before D-134 had false triggers: don't tram from them.
 - The PZ probe triggers from vibration while moving, so it can't detect collisions (D-099).
 - Power loss recovery and crash detection are design only (D-098, D-099, `docs/power-loss-recovery.md`).
 

@@ -1,6 +1,6 @@
 ---
 name: print-job
-description: Slice a model for a StarStack S1 (the new production S1 or an old prototype) with OrcaSlicer, using the printer preset that matches that printer, check the G-code, upload it, queue it or start it. Use whenever a chat on this computer is asked to slice, print, send to the printer, queue or reprint something on an S1 (prototype 192.168.0.117, new S1 192.168.0.124; always by IP), even when the request is about another project (e.g. "print the Saber parts").
+description: Slice a model for a StarStack S1 (the new production S1 or an old prototype) with OrcaSlicer, using the printer preset that matches that printer, check the G-code, upload it, queue it or start it. Use whenever a chat on this computer is asked to slice, print, send to the printer, queue or reprint something on an S1 (the new S1 or the old prototype; always by IP, addresses in the skill), even when the request is about another project (e.g. "print the Saber parts").
 ---
 
 # Printing on the StarStack S1
@@ -32,7 +32,7 @@ hand, and never use an `.orca_printer` from Downloads. Use the repo profile.** P
 - **Never delete files on the printer.** To replace a file, upload under the same name. If the
   material changes, use a new name that says so, and tell the user which old files not to print.
 - Downloads of models need the user's permission (file, source, size), per chat.
-- Show every SSH command and reply (`klipper-ui/scripts/pi.sh '<cmd>'` logs them).
+- Show every command and its reply in chat (the `curl` calls below; `pi.sh` logs its own SSH).
 - Home network only; never handle passwords or keys.
 - **Slice for the printer it will run on.** If the user hasn't said which S1, or it isn't clear from
   the chat, ask before slicing. Never guess, and never send a file sliced for one to the other.
@@ -48,14 +48,14 @@ it gets every other change made to the main preset. Processes and filaments are 
 `PRINTER_IP` and `PRESET` from the table and use them in every step below. A file sliced with the
 wrong preset can run off the prototype's bed or stop short of the new S1's height.
 
-The router hands out the addresses, so they can change (both did on 2026-12-06, from .243 and .102).
+The router hands out the addresses, so they can change.
 Before slicing, and again before uploading or starting in a later chat, confirm the printer by name:
 `curl -s http://$PRINTER_IP:7125/printer/info` must say `"hostname":"starstack-s1"` or
 `"starstack-s1-prototype"`. If an address doesn't answer or names the other printer, ask the user for
 the current address, and tell them this table needs fixing on a branch (D-133); don't edit it here.
 
 ## 1. Slice with the repo profile
-Orca: `C:\Program Files\OrcaSlicer\orca-slicer.exe` (2.4.2). Profile: `klipper-ui/config/s1/orca/`
+Orca: `C:\Program Files\OrcaSlicer\orca-slicer.exe`. Profile: `klipper-ui/config/s1/orca/`
 (processes: `0.10mm Detail`, `0.20mm Balanced`, `0.20mm Strength`, `0.25mm Draft`; filaments:
 `PLA`, `PETG`, `Hatchbox PLA`, `Hatchbox PETG`, `Overture PLA`, `Overture MATTE PLA`, `Silk PLA`,
 `95A TPU`).
@@ -67,7 +67,7 @@ python C:/Users/Sam/Documents/StarStack/klipper-ui/tools/orca_profile.py cli "$W
   --load-settings "$W/machine.json;$W/process.json" --load-filaments "$W/filament.json" \
   --outputdir "$W/out" model1.stl model2.stl
 ```
-Gotchas (Orca 2.4.2 CLI):
+Gotchas (Orca CLI, last checked on 2.4.2):
 - STEP files: the CLI only takes STL, OBJ and AMF. Convert first with
   `"/c/Program Files/Prusa3D/PrusaSlicer/prusa-slicer-console.exe" --export-stl --output part.stl part.step`
   (it reads the STEP's units, so a meter STEP comes out in mm; check the size).

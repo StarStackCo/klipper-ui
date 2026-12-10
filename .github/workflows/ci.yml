@@ -21,6 +21,7 @@ jobs:
         run: python tools/check_macros.py
       - name: Decision, question and backlog numbers are unique
         run: python tools/check_ids.py
+        run: python tools/check_refs.py
       - name: JSON files are valid
         run: for f in mainsail-theme/*.json; do python -m json.tool "$f" >/dev/null && echo "ok $f"; done
       - name: Python errors

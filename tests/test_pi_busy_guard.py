@@ -10,24 +10,41 @@ BASH = shutil.which("bash")
 PI_SH = os.path.join(os.path.dirname(__file__), "..", "scripts", "pi.sh")
 pytestmark = pytest.mark.skipif(BASH is None, reason="needs bash")
 
-# The stub answers the state probe with $STUB_STATE and records every other command in $STUB_LOG.
+# The ssh stub runs the state probe (the real PROBE text) against a fake curl, and records every other command.
 STUB = """#!/bin/sh
 for last; do :; done
 case "$last" in
-  *print_stats*) echo "$STUB_STATE" ;;
+  *print_stats*) sh -c "$last" ;;
   *) echo "$last" >> "$STUB_LOG"; echo "ran" ;;
 esac
 """
+# The fake curl prints $STUB_BODY, then the HTTP code the way `curl -w "\\n%{http_code}"` does; "FAIL" is a timeout.
+CURL = """#!/bin/sh
+[ "$STUB_BODY" = FAIL ] && exit 28
+printf '%s\\n%s' "$STUB_BODY" "$STUB_CODE"
+"""
 
 
-def run_pi(tmp_path, command, state="idle", extra_env=None):
+IDLE = ("""{"result": {"status": {"print_stats": {"state": "standby"}}}}""", "200")
+NOTREADY = ('{"error": {"code": 503, "message": "Klippy Host not connected"}}', "503")
+BUSY = ("""{"result": {"status": {"print_stats": {"state": "printing"}}}}""", "200")
+PAUSED = ("""{"result": {"status": {"print_stats": {"state": "paused"}}}}""", "200")
+DOWN = ("FAIL", "")
+BAD = [("<html>502 Bad Gateway print_stats</html>", "502"), ("""{"error": "print_stats broke"}""", "200"),
+       ("", "200"), ("""{"result": {"status": {"print_stats": {"state": "weird"}}}}""", "200")]
+
+
+def run_pi(tmp_path, command, state=IDLE, extra_env=None):
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir(exist_ok=True)
     ssh = bin_dir / "ssh"
     ssh.write_text(STUB, encoding="utf-8", newline="\n")
     ssh.chmod(ssh.stat().st_mode | stat.S_IEXEC)
+    curl = bin_dir / "curl"
+    curl.write_text(CURL, encoding="utf-8", newline="\n")
+    curl.chmod(curl.stat().st_mode | stat.S_IEXEC)
     env = dict(os.environ, PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}", PI_HOST="u@h", PI_KEY="k",
-               PI_LOG_DIR=str(tmp_path / "logs"), STUB_STATE=state, STUB_LOG=str(tmp_path / "ran.txt"))
+               PI_LOG_DIR=str(tmp_path / "logs"), STUB_BODY=state[0], STUB_CODE=state[1], STUB_LOG=str(tmp_path / "ran.txt"))
     (tmp_path / "ran.txt").unlink(missing_ok=True)
     env.pop("PI_UNCHECKED_RESTART", None)
     env.update(extra_env or {})
@@ -43,6 +60,14 @@ RESTARTS = [
     "curl -s -X POST localhost:7125/printer/restart",
     "curl -s -X POST localhost:7125/printer/firmware_restart",
     "curl -s -X POST localhost:7125/server/restart",
+    "curl -s -X POST localhost:7125/machine/reboot",
+    "curl -s -X POST localhost:7125/machine/shutdown",
+    "curl -s -X POST 'localhost:7125/machine/update/klipper'",
+    "sudo service klipper restart",
+    "/sbin/reboot",
+    "curl -s 'localhost:7125/printer/gcode/script?script=restart'",
+    "curl -s 'localhost:7125/printer/gcode/script?script=G28%0ARESTART'",
+    "curl -s -X POST localhost:7125/printer/gcode/script -d '{\"script\": \"RESTART\"}'",
     "curl -s -X POST 'http://localhost:7125/machine/services/restart?service=KlipperScreen'",
     "curl -s 'localhost:7125/printer/gcode/script?script=FIRMWARE_RESTART'",
     "curl -s 'localhost:7125/printer/gcode/script?script=SAVE_CONFIG'",
@@ -52,7 +77,7 @@ RESTARTS = [
 
 
 @pytest.mark.parametrize("command", RESTARTS)
-@pytest.mark.parametrize("state", ["busy", "unreachable", ""])
+@pytest.mark.parametrize("state", [BUSY, PAUSED, DOWN] + BAD)
 def test_refused_unless_idle(tmp_path, command, state):
     proc, ran = run_pi(tmp_path, command, state=state)
     assert proc.returncode == 3 and "Refused" in proc.stderr
@@ -60,21 +85,26 @@ def test_refused_unless_idle(tmp_path, command, state):
 
 
 @pytest.mark.parametrize("command", RESTARTS)
-@pytest.mark.parametrize("state", ["idle", "notready"])
+@pytest.mark.parametrize("state", [IDLE, NOTREADY])
 def test_allowed_when_idle(tmp_path, command, state):
     proc, ran = run_pi(tmp_path, command, state=state)
     assert proc.returncode == 0 and ran == [command]
+
+
+def test_emergency_stop_is_never_blocked(tmp_path):
+    proc, ran = run_pi(tmp_path, "curl -s -X POST localhost:7125/printer/emergency_stop", state=BUSY)
+    assert proc.returncode == 0 and len(ran) == 1
 
 
 def test_reads_are_never_checked(tmp_path):
     for command in ["tail -n 50 ~/printer_data/logs/klippy.log", "systemctl status klipper",
                     "grep SAVE_CONFIG ~/printer_data/config/printer.cfg",
                     "curl -s localhost:7125/printer/info"]:
-        proc, ran = run_pi(tmp_path, command, state="busy")
+        proc, ran = run_pi(tmp_path, command, state=BUSY)
         assert proc.returncode == 0 and ran == [command]
 
 
 def test_user_override(tmp_path):
-    proc, ran = run_pi(tmp_path, "sudo systemctl restart klipper", state="unreachable",
+    proc, ran = run_pi(tmp_path, "sudo systemctl restart klipper", state=DOWN,
                        extra_env={"PI_UNCHECKED_RESTART": "1"})
     assert proc.returncode == 0 and ran == ["sudo systemctl restart klipper"]

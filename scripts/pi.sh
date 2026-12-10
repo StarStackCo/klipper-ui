@@ -1,14 +1,32 @@
 #!/usr/bin/env bash
 # Run a command on the BTT Pi over SSH and append the command + reply to a local log.
 # Usage: scripts/pi.sh '<command>'
-# Log: logs/ssh-YYYY-MM-DD.log (git-ignored: contains network details)
+# Log: logs/ssh-YYYY-MM-DD.log (git-ignored: contains network details; PI_LOG_DIR overrides the folder)
+# Busy guard: a command that restarts Klipper, Moonraker or KlipperScreen, reboots the Pi, runs
+# install.sh or moves a repo's checkout is refused (exit 3) while a print is printing or paused, or when
+# the print state can't be read. Only the user sets PI_UNCHECKED_RESTART=1, when Moonraker itself is down.
 set -o pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # No default: the router can move both printers, so a default would silently reach the wrong one.
 HOST="${PI_HOST:?set PI_HOST, e.g. PI_HOST=biqu@192.168.0.124 (new S1) or biqu@192.168.0.117 (prototype); confirm with curl http://<ip>:7125/printer/info}"
 KEY="${PI_KEY:-$HOME/.ssh/klipper_ui_ed25519}"
-LOG="$ROOT/logs/ssh-$(date +%F).log"
-mkdir -p "$ROOT/logs"
+LOGDIR="${PI_LOG_DIR:-$ROOT/logs}"
+LOG="$LOGDIR/ssh-$(date +%F).log"
+mkdir -p "$LOGDIR"
+
+RESTARTISH='systemctl[^;&|]*(restart|stop|reload|reboot|poweroff)|script=(FIRMWARE_)?RESTART|script=SAVE_CONFIG|printer/(firmware_)?restart|server/restart|services/(restart|stop)|(^|[;&| ])(sudo +)?(reboot|shutdown|poweroff|halt)( |$)|install\.sh|git[^;&|]* (checkout|switch|reset|pull)( |$)'
+# Prints busy (printing or paused), idle, notready (Moonraker answers but Klipper isn't up, so nothing can be printing)
+# or unreachable.
+PROBE='r=$(curl -s -m 5 "http://localhost:7125/printer/objects/query?print_stats") || { echo unreachable; exit 0; }; if echo "$r" | grep -Eq "\"state\": ?\"(printing|paused)\""; then echo busy; elif echo "$r" | grep -q print_stats; then echo idle; else echo notready; fi'
+if printf '%s' "$1" | grep -Eq "$RESTARTISH" && [ -z "${PI_UNCHECKED_RESTART:-}" ]; then
+  STATE=$(ssh -i "$KEY" -o BatchMode=yes -o ConnectTimeout=10 "$HOST" "$PROBE" 2>/dev/null | tr -d '[:space:]')
+  if [ "$STATE" != idle ] && [ "$STATE" != notready ]; then
+    MSG="Refused: this command restarts or changes something on the Pi and the print state is '${STATE:-unreadable}', not idle. Wait for the print to end."
+    { echo "===== $(date '+%F %T')  >>> REFUSED for $HOST"; echo "$1"; echo "----- $MSG"; } >> "$LOG"
+    echo "$MSG" >&2
+    exit 3
+  fi
+fi
 {
   echo "===== $(date '+%F %T')  >>> SENT to $HOST"
   echo "$1"

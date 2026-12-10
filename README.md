@@ -119,6 +119,8 @@ e.g. `PI_HOST=biqu@192.168.0.124` (the scripts have no default printer, because 
 | `scripts/status.sh` | Read-only: Klipper and print state, temperatures, repo branches, klippy errors since the last start |
 | `scripts/deploy-cfg.sh D-NNN [--cfg [file]] [--install [--branch dev]] [--dry-run]` | Deploy printer.cfg (only `config/<type>/` onto a Pi of that printer type; keeps the Pi's SAVE_CONFIG block, a new Pi keeps the repo's; backup `printer.cfg.pre-dnnn`) and/or run the installer, refusing during a print; then checks Klipper is ready and prints the deploy log row |
 | `python tools/check_ids.py [--next D]` | Duplicate D/Q/B numbers fail CI; `--next D` gives the next free one |
+| `python tools/check_refs.py` | CLAUDE.md, REVIEW.md and the skills must cite only paths and D/Q/B numbers that exist (CI runs it) |
+| `scripts/printer-check.sh <ip> new\|prototype` | Read-only: pass only if the printer at that address reports the matching hostname (the `print-job` skill runs it) |
 | `scripts/ks-update.sh [--branch dev] [shot.png]` | Push the touchscreen fork branch, update the Pi, restart, screenshot |
 | `scripts/ks-screenshot.sh shot.png` | Capture the touchscreen |
 | `scripts/ks-tap.sh "click Settings" [shot.png]` | Drive the touchscreen (needs bench devtools: `touch ~/.starstack_dev`, off on the S1) |

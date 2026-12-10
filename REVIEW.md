@@ -24,9 +24,9 @@ brick the printer. Look for those first. Style matters least.
 - A move or extrude with no temperature, homing or print-state gate where the neighbors have one.
 - Moonraker `trusted_clients` narrowed to one subnet (D-102).
 - A key, token, password or IP-plus-key pair in the repo.
-- SSH access to the Pi that bypasses `scripts/pi.sh` (Moonraker HTTP calls from this PC are fine), or a script that asks Claude to type sudo or Wi-Fi passwords (D-007, D-008).
+- SSH access to the Pi that bypasses `scripts/pi.sh` (Moonraker HTTP calls from this PC are fine for status, upload, queue and start only, never restarts or G-code; `scripts/ks-screenshot.sh` is the known exception, since a PNG can't go through the text log), or a script that asks Claude to type sudo or Wi-Fi passwords (D-007, D-008).
 - A price, published spec or business claim stated as fact. Those live in the claude.ai project.
-- A config deployed to a printer of another type (`config/s1/` on a prototype Pi, or `config/s1-proto/` on the new S1), or a change that weakens the type guard in `deploy-cfg.sh` (D-174).
+- A config deployed to a printer of another type (`config/s1/` on a prototype Pi, or `config/s1-proto/` on the new S1), or a change that weakens the type guard in `deploy-cfg.sh` (D-173, D-174).
 - A collision check that relies on the PZ probe while moving (D-099).
 
 ## Missing paperwork (Important when the code changed)

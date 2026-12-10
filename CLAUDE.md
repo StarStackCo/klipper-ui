@@ -23,7 +23,9 @@ changing anything there, read `../KlipperScreen-starstack/CLAUDE.md` first; its 
 - Reviews (yours, `/code-review`, a subagent's) follow `REVIEW.md`.
 - Macro changes: `python tools/check_macros.py` (CI runs it too) and an update to the macro safety review.
 - Reach the Pi over SSH only through `scripts/pi.sh` (logs to `logs/`) and show every command and reply in chat.
-  Moonraker HTTP calls from this PC, as in `print-job`, go straight to port 7125.
+  Moonraker HTTP calls from this PC, as in `print-job`, go straight to port 7125, for reading status and for
+  upload, queue and start only; restarts and G-code go through `pi.sh` or `deploy-cfg.sh` after the idle check.
+  `scripts/ks-screenshot.sh` is the one script that runs `ssh` itself (a binary PNG can't go through `pi.sh`'s text log).
   Claude never handles passwords, keys or tokens; the user types sudo and Wi-Fi passwords (D-007, D-008).
 - Skills: `printer-config` (any config, macro or tuning change), `release` (dev to stable), `print-job` (slice, check, upload, queue or start a print; `~/.claude/skills/print-job/` on this PC is a junction to this folder, so every chat loads this one file; D-119).
 

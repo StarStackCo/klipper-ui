@@ -668,7 +668,7 @@ Driven remotely with the bench test helper; 8 screenshots were kept by the hostn
 
 ## Run NEW x-axis swap: proto X axis and E drive on the new S1, proto fans tried, then production fans back, 2026-12-09 and 12-10 (new S1 192.168.0.243 on 4706e00 code; `printer.cfg` = the f32721e standard)
 
-The user moved the prototype's X axis and extruder drive onto the new S1 (the old S1 X axis moved much harder by hand; X and the Galileo 2 drive are the same design on both printers, and why the old one bound is not found, see B-NEW x-axis bind). The toolhead keeps the Galileo 2 extruder (user), so the shared extruder values stayed. Part 1 ran with the prototype's fans fitted and a Pi-only edit (the three 25 kHz `[fan]` lines commented out with `#PROTO-FANS#`, backup `printer.cfg.pre-fanproto`). Part 2 put the production fans back and restored the standard file, so the unit ends on the repo's standard config.
+The user moved the prototype's X axis and extruder drive onto the new S1 (the old S1 X axis moved much harder by hand; X and the Galileo 2 drive are the same design on both printers, and the old one bound because its X pulley was a different brand, slightly thicker, which rubbed in its mounting; the user has fixed that, see B-NEW x-axis bind). The toolhead keeps the Galileo 2 extruder (user), so the shared extruder values stayed. Part 1 ran with the prototype's fans fitted and a Pi-only edit (the three 25 kHz `[fan]` lines commented out with `#PROTO-FANS#`, backup `printer.cfg.pre-fanproto`). Part 2 put the production fans back and restored the standard file, so the unit ends on the repo's standard config.
 
 Part 1: prototype fans, Pi-only edit (2026-12-09)
 
@@ -690,4 +690,4 @@ Part 2: production fans back, standard config (2026-12-10)
 | 60 mm smiley, user's own file, production fans, standard config | ✅ | Print looks good (user, 2026-12-10). First layer and later layers not itemized |
 | Benchy with the production fans | ⏳ | Not run yet |
 
-Reading so far: the gappy first layer in Run NEW smiley first layer went away when the stiff old X axis was replaced by the prototype's. One print on one axis, so not a repeat; the first-layer speed, pressure advance and extruder grip suspects are not ruled out for good. The smiley now also prints well with the production fans on the standard config, so the fix holds on the shipping setup; the Benchy is still to run.
+Reading so far: the gappy first layer in Run NEW smiley first layer went away when the stiff old X axis was replaced by the prototype's. The old axis's bind is explained (the thicker pulley, user), which fits the first layer, but no print was run after the pulley fix. One print on one axis, so not a repeat; the first-layer speed, pressure advance and extruder grip suspects are not ruled out for good. The smiley now also prints well with the production fans on the standard config, so the fix holds on the shipping setup; the Benchy is still to run.

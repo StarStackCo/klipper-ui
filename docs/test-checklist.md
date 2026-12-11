@@ -666,17 +666,27 @@ Driven remotely with the bench test helper; 8 screenshots were kept by the hostn
 | Z0 from that `G28` vs the probe at the same spot | ⚠️ | Touches at X56 read +0.14 after homing there: that homing touch went about 0.14 deeper than a settled one. Homing has no tolerance retry; the mesh absorbs most of a Z0 error (D-181). Not repeated yet: five `G28 Z` in a row would show whether it happens every time |
 | `_HOME_SPOT` x 60 deployed (label D-186), `G28` and `NOZZLE_CLEAN` | ✅ | Klipper ready, no log errors, live x 60. `G28` homed Z at X60 Y186; `NOZZLE_CLEAN` wiped and re-homed at X131 Y186, no errors. Then Z5 and nozzle heater off by hand (the macro ends at Z0, 150 °C, for `PRINT_START`) |
 
-## Run NEW x-axis swap: proto X gantry and E drive and proto fans on the new S1, 2026-12-09 (new S1 192.168.0.243 on 4706e00 code; Pi `printer.cfg` = the f32721e standard plus the Pi-only fan edit below)
+## Run NEW x-axis swap: proto X axis and E drive on the new S1, proto fans tried, then production fans back, 2026-12-09 and 12-10 (new S1 192.168.0.243 on 4706e00 code; `printer.cfg` = the f32721e standard)
 
-The user moved the prototype's X axis and extruder drive onto the new S1 (the old S1 X axis was much stiffer to move by hand; the two gantries are identical) and fitted the prototype's part and heatsink fans. The toolhead has the Galileo 2 extruder (user), so the shared extruder values stayed. Only the Pi was changed: `[fan]` lines `cycle_time`, `hardware_pwm` and `off_below` commented out with `#PROTO-FANS#` (backup `printer.cfg.pre-fanproto`; undo: copy it back, restart), so the part fan runs on the shared 100 Hz settings the prototype's fans use. The repo standard still has the 25 kHz production-fan block (D-177).
+The user moved the prototype's X axis and extruder drive onto the new S1 (the old S1 X axis moved much harder by hand; X and the Galileo 2 drive are the same design on both printers, and why the old one bound is not found, see B-NEW x-axis bind). The toolhead keeps the Galileo 2 extruder (user), so the shared extruder values stayed. Part 1 ran with the prototype's fans fitted and a Pi-only edit (the three 25 kHz `[fan]` lines commented out with `#PROTO-FANS#`, backup `printer.cfg.pre-fanproto`). Part 2 put the production fans back and restored the standard file, so the unit ends on the repo's standard config.
+
+Part 1: prototype fans, Pi-only edit (2026-12-09)
 
 | Check | Result | Notes |
 |---|---|---|
 | Hostname `starstack-s1`, type `s1`, standby, live `printer.cfg` vs repo | ✅ | Only differences: one comment and the saved bed mesh |
-| Part fan `M106` S255, S128, S90, S64 (12 s each, 8 s in the first pass) | ✅ | Klipper reported 1.0, 0.50, 0.25 as commanded; user heard it clean at all four (no whine, stall or clicks), including 25 %, which the old 40 % floor never allowed |
+| Part fan `M106` S255, S128, S90, S64 (12 s each, 8 s in the first pass) | ✅ | Klipper reported 1.0, 0.50, 0.25 as commanded; user heard it clean at all four, including 25 %, which the 40 % floor never allows |
 | Heatsink fan with the nozzle target at 60 °C | ✅ | Speed 1.0 as soon as the heater had a target (28 °C), still 1.0 at 60 °C. Klipper runs a `heater_fan` whenever its heater is on, so this does not show the 50 °C threshold |
-| `G28` (cold nozzle, heated itself), then `G28 X` three times | ✅ | Homed xyz, ended at X60 Y186 Z3. The three X homes read 193.003, 193.003, 193.0; no stall or shutdown in the log. Sensorless X trigger repeats to 0.003 mm on the new gantry |
+| `G28` (cold nozzle, heated itself), then `G28 X` three times | ✅ | Homed xyz, ended at X60 Y186 Z3. The three X homes read 193.003, 193.003, 193.0; no stall or shutdown in the log. Sensorless X trigger repeats to 0.003 mm on the proto X axis |
 | `G1 E10 F120` twice at 210 °C | ✅ | Extruder pushed both times (user) |
-| 60 mm smiley first layer, user's own file | ✅ | Gaps in the middle filled (user). Blobby line ends and the later layers not reported |
+| 60 mm smiley first layer, user's own file, proto fans | ✅ | Gaps in the middle filled (user). Blobby line ends and the later layers not reported |
 
-Reading: the gappy first layer in Run NEW smiley first layer went away with the prototype's X axis, so the old S1 X axis (stiff to move) is the likely cause. Only one print on one axis: not yet a repeat, and the first-layer speed, pressure advance and extruder grip suspects are not ruled out for good.
+Part 2: production fans back, standard config (2026-12-10)
+
+| Check | Result | Notes |
+|---|---|---|
+| Restore: `printer.cfg.pre-fanproto` copied back (the edited file kept as `printer.cfg.protofans-edit`), one idle restart | ✅ | Klipper ready; live file = repo `config/s1/printer.cfg` except the same comment and the saved mesh; no `PROTO-FANS` left |
+| Part fan `M106` S255, S128, S102, S90 | ✅ | Klipper reported 1.0, 0.50, 0.40 and 0.0 (35 % is under the 40 % floor, off by design). User heard it clean at 100, 50 and 40 % (two passes, the second 15 s per step) |
+| Smiley and Benchy with the production fans | ⏳ | Not run yet |
+
+Reading so far: the gappy first layer in Run NEW smiley first layer went away when the stiff old X axis was replaced by the prototype's. One print on one axis, so not a repeat; the first-layer speed, pressure advance and extruder grip suspects are not ruled out for good. The smiley with the production fans is still to run.

@@ -659,9 +659,9 @@ Driven remotely with the bench test helper; 8 screenshots were kept by the hostn
 | Prototype: `3DBenchy PETG proto.gcode` | ✅ | Completed, 63 min of printing (08:10 to 09:17). The user's look at the part not recorded yet |
 | New S1 on textured PEI | ❌ | PLA came off the plate at about 19 min, no curling (user). Mesh range 0.312, middle row about 0.2 low |
 | New S1 on the smooth side again | ❌ | Mesh passed first try (range 0.342, X20 Y20 clean). Print quality suddenly went bad; canceled at 38 min, a restart was bad too (canceled at 3 min). Cause (user): the hotend heatsink block was loose, from a frame design flaw that let the Z tower rotate about X; user made a new, stiffer bracket |
-| `Benchy PROTO test.gcode` on the new S1 | ✅ | Refused by the preset check (D-182): "sliced for another printer". A few following lines of the file still reached Klipper and were refused only because the printer was cold and unhomed (B-NEW cancel stops file) |
+| `Benchy PROTO test.gcode` on the new S1 | ✅ | Refused by the preset check (D-182): "sliced for another printer". A few following lines of the file still reached Klipper and were refused only because the printer was cold and unhomed (B-31) |
 | New S1 after the bracket, 2026-12-08 13:03 | ✅ | `3DBenchy Overture PLA.gcode` completed, 66.6 min, the user calls it perfect. This is the new S1's release print |
-| Not done yet | | The user's verdict on the prototype Benchy. The smiley problem (Run NEW smiley first layer) is open; decide with the user whether it blocks the release |
+| Not done yet | | The user's verdict on the prototype Benchy. The smiley problem (Run 31) is open; decide with the user whether it blocks the release |
 
 ## Run 30: back flange X56 vs X60 vs bed center on the new S1, 2026-12-06 (new S1 192.168.0.243 on 4706e00 code; last row on the f32721e printer.cfg)
 
@@ -672,7 +672,7 @@ Driven remotely with the bench test helper; 8 screenshots were kept by the hostn
 | Z0 from that `G28` vs the probe at the same spot | ⚠️ | Touches at X56 read +0.14 after homing there: that homing touch went about 0.14 deeper than a settled one. Homing has no tolerance retry; the mesh absorbs most of a Z0 error (D-181). Not repeated yet: five `G28 Z` in a row would show whether it happens every time |
 | `_HOME_SPOT` x 60 deployed (label D-186), `G28` and `NOZZLE_CLEAN` | ✅ | Klipper ready, no log errors, live x 60. `G28` homed Z at X60 Y186; `NOZZLE_CLEAN` wiped and re-homed at X131 Y186, no errors. Then Z5 and nozzle heater off by hand (the macro ends at Z0, 150 °C, for `PRINT_START`) |
 
-## Run NEW smiley first layer: a flat 60 mm part prints badly on the new S1, 2026-12-08 (new S1 192.168.0.243 on Ethernet, dev 5e0a03d config)
+## Run 31: a flat 60 mm part prints badly on the new S1, 2026-12-08 (new S1 192.168.0.243 on Ethernet, dev 5e0a03d config)
 
 | Check | Result | Notes |
 |---|---|---|
@@ -681,6 +681,6 @@ Driven remotely with the bench test helper; 8 screenshots were kept by the hostn
 | 12-08 12:53 smiley run vs 13:03 Benchy run (klippy.log) | ⚠️ | Smiley printed 2.5 min, then the log stops with no error (power cut or reboot). Its 3 x 3 mesh read -0.21 to -0.61 with a 0.35 mm dip in the middle; the Benchy's 10 min later read -0.07 to +0.47, left side high. Touches repeated in both, so the plate sat differently. The bracket was already fitted before both (user) |
 | Smiley again, plate reseated | ❌ | Mesh matched the Benchy's within 0.03 mm except X20 Y90 (3 tolerance retries, touches alternating 0.156 and 0.22). First layer bad: nozzle too high in the middle (user) |
 | Dense mesh 7 x 7 over X50 to 130, Y50 to 130, bed 60 °C, bicubic (Lagrange stops at 6 per axis) | ✅ | No retries. Smooth tilt, right side about 0.2 mm lower over 80 mm, no dip. The 3 x 3 surface matches it within 0.02 mm under the part except the back edge Y117 to 130 (0.03 to 0.08 too low). The mesh is not the cause |
-| Live Z offset during the smiley's first layer (`SET_GCODE_OFFSET Z_ADJUST` from chat; the touchscreen has none, B-NEW touchscreen z offset) | ❌ | -0.025, -0.050, -0.025: at -0.100 the middle still had gaps and the line ends were over-extruded (user). Not a Z problem. Offset reset to 0 |
+| Live Z offset during the smiley's first layer (`SET_GCODE_OFFSET Z_ADJUST` from chat; the touchscreen has none, B-29) | ❌ | -0.025, -0.050, -0.025: at -0.100 the middle still had gaps and the line ends were over-extruded (user). Not a Z problem. Offset reset to 0 |
 | Reading | | Gaps on long fast lines and blobs where the head slows point to flow not keeping up at speed (first layer speed against the Revo's melt rate, pressure advance 0.04 from the Overture PLA filament profile (`config/s1/orca/filament/Overture PLA.json`, which overrides the config's 0.025 in `config/s1_common.cfg`, D-094), not tuned on this unit, or extruder grip). The Benchy's short first-layer lines never reach speed. Not tested yet |
-| Also seen | | The touchscreen went white during this test; the user restarted the S1 (B-NEW touchscreen white). The S1 was on Wi-Fi at 192.168.0.124, which this PC (Wi-Fi) couldn't reach while the user's Ethernet PC could; back on Ethernet at .243 it answers on both |
+| Also seen | | The touchscreen went white during this test; the user restarted the S1 (B-30). The S1 was on Wi-Fi at 192.168.0.124, which this PC (Wi-Fi) couldn't reach while the user's Ethernet PC could; back on Ethernet at .243 it answers on both |

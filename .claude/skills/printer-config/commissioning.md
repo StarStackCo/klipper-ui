@@ -23,8 +23,8 @@ unit, a replaced board, or rewiring. Each stage needs the user's OK before the n
    at 40%, 50%, 70% and 100%, steady and quiet (the production fans need the 25 kHz `[fan]` settings in
    `config/s1/printer.cfg` and stop below 40%, D-177).
 5. **Motors.** With power off, move the X gantry by hand end to end: it must glide as freely as a known-good
-   unit, with no drag or binding (a thicker X pulley of another brand rubbed in its mounting and gapped the
-   first layer, B-NEW x-axis bind). Then `STEPPER_BUZZ` for the right axis and direction (needs `[force_move]`, off again
+   unit, with no drag or binding (user: a thicker X pulley of another brand rubbed in its mounting, B-NEW
+   x-axis bind). Then `STEPPER_BUZZ` for the right axis and direction (needs `[force_move]`, off again
    afterwards). Then sensorless homing of X and Y one axis at a time, ready to press STOP.
 6. **Probe and Z.** Probe reads open at rest and triggers on touch; Z homing; extrusion by hand.
 7. **First print**, then PID tune nozzle and bed at print temperatures and copy the `SAVE_CONFIG` values

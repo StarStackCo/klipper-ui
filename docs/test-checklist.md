@@ -684,3 +684,28 @@ Driven remotely with the bench test helper; 8 screenshots were kept by the hostn
 | Live Z offset during the smiley's first layer (`SET_GCODE_OFFSET Z_ADJUST` from chat; the touchscreen has none, B-29) | ❌ | -0.025, -0.050, -0.025: at -0.100 the middle still had gaps and the line ends were over-extruded (user). Not a Z problem. Offset reset to 0 |
 | Reading | | Gaps on long fast lines and blobs where the head slows point to flow not keeping up at speed (first layer speed against the Revo's melt rate, pressure advance 0.04 from the Overture PLA filament profile (`config/s1/orca/filament/Overture PLA.json`, which overrides the config's 0.025 in `config/s1_common.cfg`, D-094), not tuned on this unit, or extruder grip). The Benchy's short first-layer lines never reach speed. Not tested yet |
 | Also seen | | The touchscreen went white during this test; the user restarted the S1 (B-30). The S1 was on Wi-Fi at 192.168.0.124, which this PC (Wi-Fi) couldn't reach while the user's Ethernet PC could; back on Ethernet at .243 it answers on both |
+## Run 32: proto X axis and E drive on the new S1, proto fans tried, then production fans back, 2026-12-09 and 12-10 (new S1 192.168.0.243 on 4706e00 code; `printer.cfg` = the f32721e standard)
+
+The user moved the prototype's X axis and extruder drive onto the new S1 (the old S1 X axis moved much harder by hand; X and the Galileo 2 drive are the same design on both printers, and the old one bound because its X pulley was a different brand, slightly thicker, which rubbed in its mounting; the user has fixed that, see B-33). The toolhead keeps the Galileo 2 extruder (user), so the shared extruder values stayed (Galileo 2 on the S1's own toolhead; the prototype's planetary extruder values were not used). Part 1 ran with the prototype's fans fitted and a Pi-only edit (the three 25 kHz `[fan]` lines commented out with `#PROTO-FANS#`, backup `printer.cfg.pre-fanproto`). Part 2 put the production fans back and restored the standard file, so the unit ends on the repo's standard config.
+
+Part 1: prototype fans, Pi-only edit (2026-12-09)
+
+| Check | Result | Notes |
+|---|---|---|
+| Hostname `starstack-s1`, type `s1`, standby, live `printer.cfg` vs repo | ✅ | Only differences: one comment and the saved bed mesh |
+| Part fan `M106` S255, S128, S90, S64 (12 s each, 8 s in the first pass) | ✅ | Klipper reported 1.0, 0.50, 0.25 as commanded; user heard it clean at all four, including 25 %, which the 40 % floor never allows |
+| Heatsink fan with the nozzle target at 60 °C | ✅ | Speed 1.0 as soon as the heater had a target (28 °C), still 1.0 at 60 °C. Klipper runs a `heater_fan` whenever its heater is on, so this does not show the 50 °C threshold |
+| `G28` (cold nozzle, heated itself), then `G28 X` three times | ✅ | Homed xyz, ended at X60 Y186 Z3. The three X homes read 193.003, 193.003, 193.0; no stall or shutdown in the log. Sensorless X trigger repeats to 0.003 mm on the proto X axis |
+| `G1 E10 F120` twice at 210 °C | ✅ | Extruder pushed both times (user) |
+| 60 mm smiley first layer, user's own file, proto fans | ✅ | Gaps in the middle filled (user). Blobby line ends and the later layers not reported |
+
+Part 2: production fans back, standard config (2026-12-10)
+
+| Check | Result | Notes |
+|---|---|---|
+| Restore: `printer.cfg.pre-fanproto` copied back (the edited file kept as `printer.cfg.protofans-edit`), one idle restart | ✅ | Klipper ready; live file = repo `config/s1/printer.cfg` except the same comment and the saved mesh; no `PROTO-FANS` left |
+| Part fan `M106` S255, S128, S102, S90 | ✅ | Klipper reported 1.0, 0.50, 0.40 and 0.0 (35 % is under the 40 % floor, off by design). User heard it clean at 100, 50 and 40 % (two passes, the second 15 s per step) |
+| 60 mm smiley, user's own file, production fans, standard config | ✅ | Print looks good (user, 2026-12-10). First layer and later layers not itemized |
+| Benchy with the production fans | ✅ | Good (user, 2026-12-10), first layer good too. Details (time, surface) not given |
+
+Reading so far: the gappy first layer in Run 31 went away when the stiff old X axis was replaced by the prototype's. The old axis's bind is explained (the thicker pulley, user), which fits the first layer, but no print was run after the pulley fix. One print on one axis, so not a repeat; the first-layer speed, pressure advance and extruder grip suspects are not ruled out for good. The smiley now also prints well with the production fans on the standard config, so the fix holds on the shipping setup; the Benchy and its first layer are good too (user).

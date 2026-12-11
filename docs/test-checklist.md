@@ -648,7 +648,7 @@ Driven remotely with the bench test helper; 8 screenshots were kept by the hostn
 | Rename without the polkit rule | Not run | Would need the prototype changed; unit test only |
 | Restored | ✅ | Name `starstack-s1`, touchscreen on `starstack` 94dcf6e9 at Home, test helper off and its files removed, test branch deleted |
 
-## Run 29: a Benchy on each printer before v0.8.0, 2026-12-06 (new S1 192.168.0.243 on 4706e00 code, prototype 192.168.0.102 on dev c5f2f65)
+## Run 29: a Benchy on each printer before v0.8.0, 2026-12-06 to 12-08 (new S1 192.168.0.243 on 4706e00 code, prototype 192.168.0.102 on dev c5f2f65)
 
 | Check | Result | Notes |
 |---|---|---|
@@ -676,11 +676,11 @@ Driven remotely with the bench test helper; 8 screenshots were kept by the hostn
 
 | Check | Result | Notes |
 |---|---|---|
-| Slice settings: `Part Studio 1 Overture PLA.gcode` (smiley, 12-06) vs `3DBenchy Overture PLA.gcode` (12-04) | ✅ same | Both from the repo profile on the command line, no per-object settings, same `PRINT_START` line. Only 5 footer settings differ, all the build volume (D-182). The presets installed in Orca on this PC equal GitHub `dev` key for key; `main` differs only in the volume |
+| Slice settings: `Part Studio 1 Overture PLA.gcode` (the smiley, file dated 12-06) vs `3DBenchy Overture PLA.gcode` (file dated 12-04) | ✅ same | Both from the repo profile on the command line, no per-object settings, same `PRINT_START` line. Only 5 footer settings differ, all the build volume (D-182). The presets installed in Orca on this PC equal GitHub `dev` key for key; `main` differs only in the volume |
 | Smiley model | ✅ | 60 x 60 x 5 mm, bottom one flat face of 2482 mm² at Z0; first layer is an outer wall plus a solid bottom. Both parts print centered (smiley X60 to 120, Y60 to 120) |
 | 12-08 12:53 smiley run vs 13:03 Benchy run (klippy.log) | ⚠️ | Smiley printed 2.5 min, then the log stops with no error (power cut or reboot). Its 3 x 3 mesh read -0.21 to -0.61 with a 0.35 mm dip in the middle; the Benchy's 10 min later read -0.07 to +0.47, left side high. Touches repeated in both, so the plate sat differently. The bracket was already fitted before both (user) |
 | Smiley again, plate reseated | ❌ | Mesh matched the Benchy's within 0.03 mm except X20 Y90 (3 tolerance retries, touches alternating 0.156 and 0.22). First layer bad: nozzle too high in the middle (user) |
 | Dense mesh 7 x 7 over X50 to 130, Y50 to 130, bed 60 °C, bicubic (Lagrange stops at 6 per axis) | ✅ | No retries. Smooth tilt, right side about 0.2 mm lower over 80 mm, no dip. The 3 x 3 surface matches it within 0.02 mm under the part except the back edge Y117 to 130 (0.03 to 0.08 too low). The mesh is not the cause |
-| Live Z offset during the smiley's first layer (`SET_GCODE_OFFSET Z_ADJUST` from chat; the touchscreen has none, B-NEW) | ❌ | -0.025, -0.050, -0.025: at -0.100 the middle still had gaps and the line ends were over-extruded (user). Not a Z problem. Offset reset to 0 |
-| Reading | | Gaps on long fast lines and blobs where the head slows point to flow not keeping up at speed (first layer speed against the Revo's melt rate, pressure advance 0.04 not tuned on this unit, or extruder grip). The Benchy's short first-layer lines never reach speed. Not tested yet |
-| Also seen | | The touchscreen went white during this test; the user restarted the S1 (B-NEW). The S1 was on Wi-Fi at 192.168.0.124, which this PC (Wi-Fi) couldn't reach while the user's Ethernet PC could; back on Ethernet at .243 it answers on both |
+| Live Z offset during the smiley's first layer (`SET_GCODE_OFFSET Z_ADJUST` from chat; the touchscreen has none, B-NEW touchscreen z offset) | ❌ | -0.025, -0.050, -0.025: at -0.100 the middle still had gaps and the line ends were over-extruded (user). Not a Z problem. Offset reset to 0 |
+| Reading | | Gaps on long fast lines and blobs where the head slows point to flow not keeping up at speed (first layer speed against the Revo's melt rate, pressure advance 0.04 from the Orca PETG filament profile (D-094; the config's own value is 0.025, `config/s1_common.cfg`), not tuned on this unit, or extruder grip). The Benchy's short first-layer lines never reach speed. Not tested yet |
+| Also seen | | The touchscreen went white during this test; the user restarted the S1 (B-NEW touchscreen white). The S1 was on Wi-Fi at 192.168.0.124, which this PC (Wi-Fi) couldn't reach while the user's Ethernet PC could; back on Ethernet at .243 it answers on both |

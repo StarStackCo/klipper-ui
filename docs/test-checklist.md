@@ -687,6 +687,7 @@ Part 2: production fans back, standard config (2026-12-10)
 |---|---|---|
 | Restore: `printer.cfg.pre-fanproto` copied back (the edited file kept as `printer.cfg.protofans-edit`), one idle restart | ✅ | Klipper ready; live file = repo `config/s1/printer.cfg` except the same comment and the saved mesh; no `PROTO-FANS` left |
 | Part fan `M106` S255, S128, S102, S90 | ✅ | Klipper reported 1.0, 0.50, 0.40 and 0.0 (35 % is under the 40 % floor, off by design). User heard it clean at 100, 50 and 40 % (two passes, the second 15 s per step) |
-| Smiley and Benchy with the production fans | ⏳ | Not run yet |
+| 60 mm smiley, user's own file, production fans, standard config | ✅ | Print looks good (user, 2026-12-10). First layer and later layers not itemized |
+| Benchy with the production fans | ⏳ | Not run yet |
 
-Reading so far: the gappy first layer in Run NEW smiley first layer went away when the stiff old X axis was replaced by the prototype's. One print on one axis, so not a repeat; the first-layer speed, pressure advance and extruder grip suspects are not ruled out for good. The smiley with the production fans is still to run.
+Reading so far: the gappy first layer in Run NEW smiley first layer went away when the stiff old X axis was replaced by the prototype's. One print on one axis, so not a repeat; the first-layer speed, pressure advance and extruder grip suspects are not ruled out for good. The smiley now also prints well with the production fans on the standard config, so the fix holds on the shipping setup; the Benchy is still to run.

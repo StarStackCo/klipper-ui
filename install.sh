@@ -22,7 +22,9 @@
 #      update entries of add-ons the printer doesn't use (timelapse, print_area_bed_mesh, and the
 #      webcam streamer and Wi-Fi keepalive when they're switched off)
 #   4. Switches ~/KlipperScreen to the StarStack fork (re-clones if the git folder is damaged),
-#      installs the Public Sans font and selects the starstack theme
+#      installs the Public Sans font and selects the starstack theme; sudo: a polkit rule so the
+#      touchscreen's first power-up setup can set the time zone and the hostname, and restart avahi
+#      so the new name is announced (nothing else)
 #   5. Applies Mainsail UI settings + macro groups + dashboard panel order (Moonraker database)
 #   6. USB stick import: plugging in a stick copies new G-code files into the print jobs folder
 #      (udev rule + service, asks for your password once via sudo; skip with --no-usb)
@@ -369,6 +371,77 @@ fastboot_remove() {
   do_ "sudo systemctl daemon-reload"
 }
 
+# ---- 4b. Time zone from the touchscreen (first power-up setup, D-137)
+TZ_DIR=/etc/polkit-1/rules.d
+TZ_RULE=$TZ_DIR/50-starstack-timezone.rules
+
+tz_install() {  # polkit: the printer user may set the time zone and hostname, restart avahi (only that), no password
+  local tmp have
+  if [ ! -d "$TZ_DIR" ]; then
+    echo "   no polkit rules folder: the touchscreen can't set the time zone"; return
+  fi
+  tmp=$(mktemp)
+  cat > "$tmp" <<RULE
+// StarStack klipper-ui install.sh: the touchscreen's setup sets the time zone and the hostname
+// without a password, and restarts avahi so the new name is announced on the network
+polkit.addRule(function(action, subject) {
+    if (subject.user != "$(id -un)") { return polkit.Result.NOT_HANDLED; }
+    if (action.id == "org.freedesktop.timedate1.set-timezone" ||
+        action.id == "org.freedesktop.hostname1.set-static-hostname" ||
+        action.id == "org.freedesktop.hostname1.set-hostname") {
+        return polkit.Result.YES;
+    }
+    if (action.id == "org.freedesktop.systemd1.manage-units" &&
+        action.lookup("unit") == "avahi-daemon.service" && action.lookup("verb") == "restart") {
+        return polkit.Result.YES;
+    }
+});
+RULE
+  # A run at a terminal asks for sudo here, so the rule can be checked and added. Without this, the
+  # password was only asked at step 9 and an interactive install never added the rule (Run 26 part 7).
+  if [ "$DRY" != 1 ] && [ -t 0 ] && ! { [ -r "$TZ_DIR" ] && [ -x "$TZ_DIR" ]; } && ! sudo -n true 2>/dev/null; then
+    echo "   checking the time zone rule (sudo asks for your password once; step 9 reuses it)"
+    sudo -v || true    # a wrong password leaves it unknown below; the install goes on
+  fi
+  have=$(tz_rule_state "$tmp")
+  if [ "$have" = same ]; then
+    echo "   ok: touchscreen can set the time zone and hostname"
+  elif [ "$have" = unknown ]; then
+    # the rules folder is root-only and sudo needs a password nobody can type here (pi.sh, --dry-run)
+    echo "   time zone rule not checked (needs sudo): run install.sh yourself to add it"
+  elif [ "$DRY" != 1 ] && [ ! -t 0 ] && ! sudo -n true 2>/dev/null; then
+    # no terminal to type the password (pi.sh): a plain sudo would fail and set -e stop the install
+    echo "   time zone rule not added (sudo needs a password): run install.sh yourself to add it"
+  else
+    echo "   adding the time zone rule (sudo may ask for your password)"
+    do_ "sudo install -o root -g root -m 644 '$tmp' '$TZ_RULE'"
+    echo "   touchscreen can set the time zone and hostname (polkit rule)"
+  fi
+  rm -f "$tmp"
+}
+
+# same | differs (missing or changed) | unknown. Never prompts: plain read when the folder is
+# readable, else sudo -n; --dry-run never uses sudo.
+tz_rule_state() {
+  if [ -r "$TZ_DIR" ] && [ -x "$TZ_DIR" ]; then
+    cmp -s "$1" "$TZ_RULE" && echo same || echo differs
+  elif [ "$DRY" != 1 ] && sudo -n true 2>/dev/null; then
+    sudo -n cmp -s "$1" "$TZ_RULE" && echo same || echo differs
+  else
+    echo unknown
+  fi
+}
+
+tz_remove() {  # same rule as tz_rule_state: never prompts for a password
+  if [ -r "$TZ_DIR" ] && [ -x "$TZ_DIR" ]; then
+    [ -e "$TZ_RULE" ] && do_ "sudo rm -f '$TZ_RULE'" && echo "   time zone rule removed" || true
+  elif [ "$DRY" != 1 ] && sudo -n true 2>/dev/null; then
+    sudo -n test -e "$TZ_RULE" && do_ "sudo rm -f '$TZ_RULE'" && echo "   time zone rule removed" || true
+  else
+    echo "   time zone rule not checked (needs sudo): remove $TZ_RULE yourself if it's there"
+  fi
+}
+
 # ---- 9. Update helper (D-087)
 UPD_LIB=/usr/local/lib/starstack/starstack-update.py
 UPD_UNIT=/etc/systemd/system/starstack-update.service
@@ -397,6 +470,12 @@ helper_install() {
   if [ -n "$PRINTER" ]; then
     if [ -f "$REPO/config/$PRINTER/firmware.conf" ]; then
       [ "$(cat "$UPD_PRINTER" 2>/dev/null)" = "$PRINTER" ] || do_ "echo '$PRINTER' > '$UPD_PRINTER'"
+      # the helper flashes through Katapult's flashtool (D-083); a fresh CB1 image doesn't have it
+      if grep -q '^method: *katapult' "$REPO/config/$PRINTER/firmware.conf" && [ ! -d "$HOME/katapult" ]; then
+        # pinned to the commit tested on the new S1 (v0.0.1-115, 2026-10-01; review 2026-12-05), like Klipper's pin (D-087)
+        do_ "git clone -q https://github.com/Arksine/katapult '$HOME/katapult' && git -C '$HOME/katapult' checkout -q 3b973a485388b4ef0f9efef46f78152e302aea8e"
+        echo "   katapult flashtool cloned to ~/katapult (pinned 3b973a4)"
+      fi
     else
       echo "   no config/$PRINTER/firmware.conf in klipper-ui: board firmware updates stay off"
     fi
@@ -404,7 +483,7 @@ helper_install() {
   if [ -s "$UPD_PRINTER" ]; then
     echo "   board firmware: kept at the host's Klipper version ($(cat "$UPD_PRINTER"))"
   else
-    echo "   board firmware: not managed (add --printer=s1 on a StarStack S1)"
+    echo "   board firmware: not managed (add --printer=s1 on a StarStack S1, --printer=s1-proto on the prototype)"
   fi
   [ $changed = 1 ] && do_ "sudo systemctl restart starstack-update.service" || true
   held_install
@@ -445,6 +524,7 @@ helper_remove() {
 if [ "$MODE" = uninstall ]; then
   say "Uninstall StarStack UI"
   unlink_restore starstack_macros.cfg
+  unlink_restore starstack_s1_common.cfg
   unlink_restore .theme
   for f in moonraker.conf KlipperScreen.conf; do
     [ -e "$CFG/$f.pre-starstack" ] && do_ "cp '$CFG/$f.pre-starstack' '$CFG/$f'" && echo "   restored $f"
@@ -453,6 +533,7 @@ if [ "$MODE" = uninstall ]; then
   [ -L "$CFG/starstack-updates.conf" ] && do_ "rm '$CFG/starstack-updates.conf'"
   held_remove
   helper_remove
+  tz_remove
   if [ -d "$KS_DIR" ]; then
     do_ "git -C '$KS_DIR' remote set-url origin '$KS_UP' && git -C '$KS_DIR' fetch -q origin && git -C '$KS_DIR' checkout -q -f -B master origin/master"
   fi
@@ -468,6 +549,7 @@ fi
 say "1/10 Link StarStack macros + Mainsail theme"
 link macros/starstack_macros.cfg starstack_macros.cfg
 link mainsail-theme/.theme .theme
+link config/s1_common.cfg starstack_s1_common.cfg  # shared S1 settings, included by S1 printer.cfg files (D-174)
 link update/versions.conf starstack-updates.conf  # before step 3 includes it in moonraker.conf
 say "2/10 Check printer.cfg"
 printer_cfg_check
@@ -475,6 +557,7 @@ say "3/10 Moonraker update manager"
 moonraker_sections
 say "4/10 KlipperScreen -> StarStack fork"
 klipperscreen_fork
+tz_install
 say "5/10 Mainsail settings + macro groups + panel order"
 if [ "$DRY" = 1 ]; then echo "   (dry-run) apply mainsail-theme/settings.json + macrogroups.json + dashboard.json"; else python3 "$REPO/tools/apply_mainsail.py" | sed 's/^/   /'; fi
 say "6/10 USB stick import"

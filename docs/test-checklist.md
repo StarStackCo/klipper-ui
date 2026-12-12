@@ -351,3 +351,361 @@ Run by Claude through Moonraker (same `G28` / `BED_MESH_CALIBRATE` the touchscre
 | Next print `Main Body(2)_PLA_7h11m` 22:45 | ❌ | `PRINT_START` Z homing: "No trigger on stepper_z after full movement" 3 times (nozzle hot, homing at `homing_speed` 20 mm/s), canceled by the D-105 retries after 2 min (B-24). Restarted 23:21: homed, mesh 0 retries, printing. Its mesh (Y10/Y90/Y170 rows): -0.222 0.191 0.419 / -0.416 0.190 0.518 / -0.506 0.236 0.587, same X10→X170 rise as the D-134 meshes (0.64 / 0.93 / 1.09 vs 0.66 / 0.93 / 1.02) |
 | Since the D-134 restart (21:26) | ✅ / ❌ | 0 mesh retries in every mesh; 3 "No trigger" lines, all from the 22:45 homing |
 | Not exercised | | `PROBE_CALIBRATE` |
+
+## Run 18: first power-up setup on the S1 (D-137), 2026-11-10 (fork first-power-up 3f9ed6fe, S1)
+
+Run by the user on the touchscreen (Settings > Setup and tour), three passes; fixes between them were installed with `ks-update.sh --branch first-power-up`.
+
+| Check | Result | Notes |
+|---|---|---|
+| Welcome: Start only | ✅ | Skip setup removed (user) |
+| Time zone: tap sets the Pi's zone, chosen zone shows | ❌ → ✅ | Taps worked from the start (Pi went Denver, then New_York) but the outline never drew, then the page read a stale `/etc/timezone` (Europe/London). Now solid blue with a check, read from `/etc/localtime`. Other zone / 12-hour / 24-hour row removed (it made the page scroll), buttons 50 px |
+| Time zone without a password | ✅ | polkit rule (installed by hand, user typed sudo); `timedatectl --no-ask-password set-timezone` as biqu |
+| Wi-Fi: Done returns to the setup | ✅ | |
+| Rail during setup: STOP only, then icons shown but not tappable from the tour, tour highlights each | ❌ → ✅ | First version: nav icons vanished on every page (no_show_all hid the image); fixed |
+| Nozzle tap (cold PZ) registers | ❌ → ✅ | PZ LED lit but nothing registered: the endstop is `stepper_z`, code read `z`. One endstop query takes ~300 ms on the S1, polled back to back |
+| "The probe works" OK page, then heating; "Next: homing" OK page, then G28 | ✅ | Added at the user's request |
+| Heaters, part fan question, homing, "Self-tests complete" | ✅ | |
+| Tour, filament, first print | ✅ | First print is `3DBenchy Overture PLA.gcode` (re-sliced, PRINT_START). The first try used the old `3DBenchy_PLA_1h6m.gcode` (blocking `M190`): Cancel queued behind it and the backstop e-stopped (B-25); the setup now offers only PRINT_START files |
+| Cancel on the new first print | ✅ | Cancels cleanly, no restart (user: "everything works") |
+
+## Run 19: setup clock, hot nozzle and tap page layout (D-137), 2026-11-10 (fork first-power-up 68d8367a, S1)
+
+Run by Claude with the bench dev tool (`~/.starstack_dev`, removed afterwards), after the user reported: zone tap didn't change the clock, tap page text pushed off the side, a hot nozzle still asked for a tap.
+
+| Check | Result | Notes |
+|---|---|---|
+| Zone page fits, chosen zone marked | ✅ | Screenshot: Eastern solid blue with a check, 6 buttons and Back / Skip / Next on screen |
+| Clock follows a zone change at once | ✅ | Central picked: top-right clock 02:00 PM → 01:01 PM straight away (KlipperScreen only redrew on a new minute). Set back to Eastern (`timedatectl`: America/New_York) |
+| Hot nozzle: wait page | ✅ | Nozzle 51°C: "Wait for the nozzle to cool", live temperature, no tap request, No reaction grayed; Stop / Skip / No reaction all on screen |
+| Switches to the tap by itself | ✅ | At 44°C: "Tap the nozzle", "It's not hot: 44°C", "Waiting for your tap" |
+| Stop from the tap page | ✅ | Heaters 0, fan 0 afterwards |
+| STOP button color on the tap page | info | Red (active) while the page polls the probe. Not checked why: probably `idle_timeout` reads Printing while the endstop queries run (not recorded). Nothing heats or moves. If so, `busy()` in the fork's `ss_setup.py` would also read busy then; today only Start check uses it |
+
+## Run 20: reviewed first power-up setup, full self-check (D-137, D-136), 2026-11-10 (fork dev 99c6ee70, S1)
+
+Run by the user on the touchscreen (Settings > Setup and tour) after the D-136 review fixes, following the steps Claude gave. User: "it all works now". Claude did not watch the screen or log during it; the rows are the steps the user was asked to check.
+
+| Check | Result | Notes |
+|---|---|---|
+| Time zone tap, clock top right stays right | ✅ | |
+| Tap the nozzle, "The probe works", OK starts heating | ✅ | |
+| Nozzle to 150°C and bed warming on the running page | ✅ | |
+| Part fan question | ✅ | |
+| "Next: homing", OK, page says use STOP during homing | ✅ | |
+| "Self-tests complete", heaters and fan off after | ✅ | |
+| Optional: Stop on a notice page, Run it again with a hot nozzle | not reported | Optional steps; the user didn't say whether they were tried. The hot-nozzle wait was checked by screenshot in Run 19 |
+
+## Run 21: Queue page layout and Pager overlay (D-139), 2026-11-14 (fork queue-scroll 7abda553, S1)
+
+Claude drove the touchscreen with the bench devtools and took screenshots (`ks-tap.sh`); the user added jobs to the queue and checked the 4 job and warning cases by eye.
+
+| Check | Result | Notes |
+|---|---|---|
+| Before the fix, 4 jobs: scroll bar over the remove buttons | ✅ reproduced | User saw it; measured from the screenshot pixels: the buttons ran from y 265 to 321 on a 320 px screen (13 px past where they belong) |
+| 3 jobs, printer busy | ✅ | Screenshot, no bar |
+| 4 jobs, no title, no arrows | ✅ | User: looked good |
+| 5 jobs: 3 rows and arrows "1 / 2", then 2 rows "2 / 2" | ✅ | Screenshots of both pages |
+| 5 jobs idle with the next job PLA (filament warning line shows) | ✅ | User: no issue; not photographed |
+| Settings, Network, About, Cancel object, Home, Fans, Power, Screen & language | ✅ | Screenshots, nothing clipped or scrolled. Updates, Controls, Move, Print not opened; no long Wi-Fi name or wrapped text row tried |
+
+## Run 22: PZ probe after the mainboard case swap and new toolhead cable, 2026-11-18 (klipper-ui dev 06284d2 config, S1)
+
+The user swapped the mainboard case (wire management) and replaced the toolhead cable (suspected thermistor noise from a bent wire), after which Z probing stopped being reliable. Claude ran the tests through `pi.sh`; the user watched and did the paper check. No config change.
+
+| Check | Result | Notes |
+|---|---|---|
+| klippy.log since 11-12 | ❌ | 11-12 and 11-13: "No trigger on stepper_z" 3 times each in `PRINT_START` homing, nozzle 185 / 225 °C (same as B-24). 11-15: mesh at X10 Y10 read 0.287, **2.015** (mid-air), 0.264, then "Probe triggered prior to movement" 5 times, mesh failed |
+| `PROBE_ACCURACY` 10 samples, lift 10, 5 mm/s, 150 °C, new cable as fitted | ❌ | X133 Y185, X10 Y10, X10 Y170: each "No trigger on probe after full movement" on the first sample (Z went to `position_min` -5 at 0.4 A three times). `G28` at 20 mm/s homed fine just before |
+| **After the user gave the new cable a bigger loop** (amount not measured): same test | ✅ | 30 of 30 triggered, no mid-air triggers. X133 Y185: mean 0.031, range 0.038. X10 Y10: mean **1.317**, range 0.034. X10 Y170: mean **1.122**, range 0.043 |
+| Paper check (user), nozzle parked at X10 Y10 Z 1.32, cooling from 150 °C | ✅ | Paper drags: the +1.3 mm is the real bed, not a false trigger |
+| `BED_MESH_CALIBRATE` (3 × 3), not saved | ✅ | 0 retries. Rows (Y10, Y90, Y170 × X10, X90, X170): 1.352 0.447 -0.598 / 1.159 0.434 -0.520 / 1.106 0.437 -0.285, range **1.95 mm** (over `mesh_warn` 1.5, under `mesh_stop` 3.0, so prints run with the "bed is uneven" warning). Run 17 had the left side 0.66 to 1.02 mm **lower** than the right; now it is 1.39 to 1.95 mm **higher**. The bed or gantry likely moved during the rework (not checked) |
+| Not exercised | | A print; Z homing at 20 mm/s more than twice (B-24); why the bed tilt changed; tramming |
+
+## Run 23: Z homing misses after the rewire, and homing at 5 mm/s (D-140, B-24), 2026-11-19 (klipper-ui z-homing-5, S1)
+
+The user reported probing inconsistent again, with the machine audibly shaking when it fails, worst when Z homes from high up. The user swaps between a PLA plate and a PETG plate, which may account for part of the tilt change in Run 22; the PLA plate was on for these tests. Claude ran everything through `pi.sh` with the user at the printer.
+
+| Check | Result | Notes |
+|---|---|---|
+| klippy.log 11-18 evening to 11-19 | ❌ | `PRINT_START` Z homing: "No trigger on stepper_z" 3 times per attempt on several starts (retries recovered some); one mesh failed after its first point (X10 Y10 -0.294) with 5 misses. X10 Y10 read +1.35 (Run 22), +0.37 (11-18 Benchy), -0.29 (11-19): Z0 moved between homes |
+| 5 × (`G28 Z` from Z 10, `PROBE` 5 mm/s at X133 Y185), cold bed, nozzle 150 °C | ✅ | 5 of 5; probe -0.05 to +0.13 |
+| Same with the bed at 60 °C | ❌ | First `G28 Z` missed |
+| Bed 60 °C, heater off vs on, `G28 Z` from Z 10 and Z 100 | ✅ | Off 5 of 5, on 3 of 3: no miss in 8, not enough to rule the heater out |
+| `PROBE` from Z 100 at X133 Y185, bed 60 °C, by speed | 5 mm/s ✅ | 20 mm/s: 4 of 8 clean (-0.06 to +0.01), 2 "samples exceed tolerance", 1 read -1.11, 1 "No trigger". 5 mm/s: 8 of 8, 0.017 to 0.032 |
+| **D-140 deployed** (`homing_speed` 5): 10 × `G28 Z` from Z 100, then `PROBE` 5 mm/s from Z 10, bed 60 °C | ⚠️ | 9 of 10 homed, 31 to 32 s each; probe after each 0.000 to 0.004 (one 0.025). Home 10: "No trigger on stepper_z" |
+| Not exercised | | A print start on D-140; the PETG plate; homing from Z 165; Z current while probing (0.4 A, B-23) |
+
+## Run 24: Z homing from rising heights after the heatsink fix (D-141, B-24), 2026-11-23 (klipper-ui claude/z-homing-speed-optimizer-5f455a, S1)
+
+The user found the heatsink loose after more homing problems and tightened it. Run with the user's OK after a print ended, through `PI_HOST=biqu@192.168.1.160 scripts/pi.sh 'python3 -' < scripts/probe_check.py` (the S1 moved from 192.168.0.102 to 192.168.1.160; starstack-s1.local didn't resolve from the PC at 10.0.0.18).
+
+| Check | Result | Notes |
+|---|---|---|
+| `python scripts/probe_check.py --selftest` (pass/fail logic, PC) | ✅ | Pass, mid-air (-0.4), late (+1.1) and miss verdicts |
+| On the S1: `G28 Z` from Z 5, 10, 20, 40, 80, 120, 160 at X133 Y185, `PROBE` 5 mm/s after each within 0.1 mm | ❌ | Bed 45 °C cooling, target 0. Z 5 -0.026, Z 10 0.080, Z 20 0.018, Z 40 0.057, Z 80 0.331 (fired high, logged as "late" by a label bug fixed later), stopped, 178 s. **User: the raise to Z 80 (+3 homing lift, about 83 mm real) hit the top of the Z travel**, **User: the nozzle never got near the bed in any of it**: every home and every probe fired in mid-air, together, so the probe agreed with the home (readings near 0 meant nothing) and each home's 3 mm lift plus the next raise climbed the head into the top of Z. The PZ is firing in mid-air at the homing point after the heatsink was tightened. Test flaw fixed: each home is now checked against motor steps (`GET_POSITION`), heights capped at 40 |
+| Failure prompt shows on the touchscreen and in Mainsail | ✅ | `action:prompt_end` in the G-code store afterwards: it showed and OK was pressed |
+| Rerun with the step check, head lowered by hand first, bed 29 °C cooling | ❌ as expected | First `G28` (baseline), then from Z 5: `G28 Z` set its zero 1.998 mm above the baseline (steps), probe after it 0.000 (fired at the same false height). Stopped after one round, 66 s, no climbing; prompt sent. Not seen by the user whether the baseline home itself touched the bed |
+| Z raised 20 mm (5 mm/s), nozzle 59 °C cooling: `QUERY_PROBE` at rest | ✅ | Open 5 of 5: nothing presses on the PZ, wiring holds at rest |
+| `QUERY_PROBE` polled for 45 s while the user tapped the nozzle | ✅ (by the user) | 90 reads (one per 500 ms), 0 triggered. Inconclusive: a PZ trigger is likely a short pulse that 500 ms polling misses; user: tapped, and the probe works; tapping any part of the heatsink or the toolhead sets it off too. So the PZ works and is very sensitive: the mid-air homes come from shake during Z moves, not a dead or preloaded probe |
+| Test A (void, step bug): Z current while probing 0.4 → 0.6 A (Pi `printer.cfg` line 110 only, backup `printer.cfg.pre-probe-current`, `FIRMWARE_RESTART`, ready, no new klippy errors), probe check rerun, bed 28 °C | ❌ | From Z 5 the zero moved +1.904 mm (0.4 A: +1.998), probe 0.000, 69 s. No real change. Pi restored from the backup, restarted, ready |
+| Watched homes, original config: `_PROBE_HOT`, `G28` (home 1), 10 s, `G0 Z10` at 5 mm/s, `G28 Z` (home 2) | ❌ | User: **home 1 both touches perfect. Home 2: first touch stopped in the air instantly**, the later touches looked fine. Steps: home 2 zero +3.962 mm vs home 1. Home 1's Z descent came long after the override's 3 mm lift (X/Y homing in between); home 2 descended right after its lift (`G0 Z3 F1200`, 20 mm/s, faster than D-109's 5 mm/s) plus the 0.5 s `activate_gcode` pause. Points to the toolhead still ringing from the lift when the descent starts |
+| Test F: homing override lifts (lines 209, 230) F1200 → F300 (5 mm/s, as D-109), Pi only, backup `printer.cfg.pre-probe-lift`, restart ready; probe check | ❌ by steps | From Z 5 zero +2.000 mm, probe 0.000, 63 s. Same as without F (1.998, 1.904). Exactly 2 mm three times while the user saw home 1 perfect makes the step measurement itself suspect; not watched. F left on the Pi for a watched rerun |
+| Watched homes with F on, twice | ✅ by eye | User: home 1 perfect both times; home 2 perfect (second run; first run not watched). Steps said +4.07 and +3.997 mm: wrong, see next row |
+| **Step check bug** | ❌ → fixed | `GET_POSITION` read stepper_z 117 at Z 10, Z 5 and Z 3: Moonraker returns once a move is queued, so the step count lagged. Every step result before this row (the 2 mm and 4 mm shifts, test A, test F's first run) is void, and so is the earlier "instant stop" reading (same 4 mm, two lifts in a row look like a stop). Fix: `M400` before `GET_POSITION`. Recheck: plain move Z5→Z3 shift 0.0, across a `PROBE` 0.0 |
+| Probe check with the fixed step check, F on, bed 28 °C, home 1 watched | ✅ | Z 5 +0.037 / -0.000, Z 10 +0.039 / -0.050, Z 20 -0.003 / -0.047, Z 40 -0.034 / -0.014 (zero moved / probe), 141 s. Not yet known whether F or the tightened heatsink made the difference: a control run without F is next |
+| Control: original 20 mm/s homing lifts restored from `printer.cfg.pre-probe-lift` (test F saved as `printer.cfg.test-f`), restart ready, probe check, bed 23 °C | ✅ | Z 5 +0.073 / -0.023, Z 10 +0.003 / -0.001, Z 20 -0.003 / 0.003, Z 40 -0.001 / -0.010, 142 s. Passes without F, so the tightened heatsink fixed homing; F not shown to matter. Pi left on the original config (matches the repo). User: home 1 touched the bed |
+| **D-142 deployed** (repo config, both homing lifts F300), probe check, bed 23 °C | ✅ | Z 5 +0.001 / 0.002, Z 10 -0.032 / 0.020, Z 20 +0.032 / -0.002, Z 40 -0.033 / 0.007, 139 s. Home 1 not watched this time (watched twice before on the same setup) |
+| `--selftest` after the step check: mid-air home (shift +21.5 with probe 0.018) fails, 2 mm of steps for a 2 mm drop passes; `GET_POSITION` reply on the S1 parses (mcu stepper_z, toolhead Z) | ✅ | Read-only on the S1, no motion |
+| **Touchscreen: Settings > Advanced > Probe check** (fork `probe-check` 20d7e9b0, klipper-ui branch 8ee5663 on the Pi, installer not run) | ✅ (user: all good) | Two runs from the screen. Run 1: Z 5 / 10 / 20 / 40 zero moved -0.001, +0.041, -0.003, -0.039; probe 0.012, -0.041, -0.025, 0.026, 145 s. Run 2: zero moved -0.034, -0.001, +0.081, -0.004; probe 0.053, 0.054, -0.013, -0.010, 123 s. Both PASS and JSON parsed by the screen. +0.081 is close to the 0.1 limit: watch it |
+| Changed after the screen test (user): setup and Advanced both do one full home, then lift to Z 150 and home all the way down (`TOP_MARGIN` 15 below `position_max` 165). klipper-ui script and fork texts committed locally, **not pushed, not on the Pi, not run**. User stopped for the night: nothing more runs on the machine until they resume | ⏳ | |
+| 2026-11-24, single long home version on the S1 (klipper-ui cd3520f, fork afb3ff1b), Settings > Advanced, cold start | ❌ | Run 1: full home fine, then `G28 Z` from Z 150 **fired in mid-air 94.7 mm early** (about 58 mm above the bed), probe 0.000 at the same false height; check failed it correctly, 110 s. Run 2 started right after from that false zero: its lift to "Z 150" went about 95 mm higher for real; the user pressed STOP ("Shutdown due to webhooks request"), user: no damage. **Long descents still fire in mid-air with the heatsink tight** (all passing tests started at Z 43 or lower). A fixed height suggests the drag chain or cable flipping or snagging there: check whether it repeats at the same height |
+| Check changed (user): homes from Z 10, 40, then 150, each checked before the next lift | | klipper-ui 312d886, fork 262d4f79, on the Pi |
+| Stepped check on the S1 (run by Claude via `pi.sh` at the user's request; head lowered by hand, `FIRMWARE_RESTART`, ready, no errors), bed 20 °C | ❌ | Z 10 zero -0.040 / probe -0.010, Z 40 -0.038 / 0.017, **Z 150: "No trigger on stepper_z after full movement"** 157 s. **User: not a miss.** The first touch stopped in mid-air; the second touch (3 mm retract, a few mm of travel) ran out far above the bed, hence "No trigger". User: it stopped about 90 mm above the bed (the morning's mid-air stop was about 58 mm by steps): different heights, about 13 and 19 s into the descent, while 9 s descents (from Z 43) pass. Points to random vibration triggers on long travel, not one spot on the drag chain. So every failure is a mid-air trigger on a long descent, and B-24's "No trigger" print-start errors are likely the same: the double touch turns a mid-air first touch into an error. The steps worked: the check stopped safely. Short descents (Z 43 and below) pass |
+| Stepped check after a drag chain fix by the user (PZ still preset 1), Z lowered by hand, bed 21 °C | ❌ | Z 10 -0.003 / -0.043, Z 40 +0.039 / -0.042, **Z 150: mid-air, 102.2 mm early (about 51 mm above the bed)**, probe 0.000 at the false height, 156 s. Mid-air heights so far: about 58, 90 (by eye), 51 mm |
+| **D-143 deployed** (homing X45 Y185, `NOZZLE_CLEAN` park X133; backup `printer.cfg.pre-homing-spot`, klipper-ui 17cbead on the Pi, `FIRMWARE_RESTART` 08:47, ready, no errors, 14 SAVE_CONFIG lines kept), stepped check 3 times, bed 22 °C | ⚠️ 2 of 3 | Run 1 PASS: Z 10 +0.042 / -0.001, Z 40 +0.037 / -0.010, **Z 150 +0.000 / 0.001**, 197 s. Run 2 PASS: Z 10 -0.001 / -0.002, Z 40 +0.004 / -0.006, Z 150 -0.080 / -0.003, 157 s. Run 3 FAIL: Z 10 +0.000 / -0.005, Z 40 +0.002 / 0.038, **Z 150 "No trigger"** (mid-air first touch), 126 s. From Z 150 today: X133 0 of 3, X45 2 of 3 |
+| After a second small drag chain change by the user, X45, PZ preset 1, stepped check 3 times, bed 23 °C | ✅ 3 of 3 | Run 1: Z 10 +0.034 / 0.029, Z 40 **+0.100** (at the limit) / -0.051, Z 150 -0.014 / -0.021, 184 s. Run 2: +0.008 / -0.032, -0.042 / 0.033, -0.001 / 0.035, 150 s. Run 3: +0.001 / -0.016, -0.024 / 0.000, +0.001 / 0.015, 150 s. User: it worked all summer; the main change since is a rigid strain relief casing on the toolhead wire. Claude: most likely root cause (a rigid section pivots and stick-slips as the cable arc changes with Z, knocking the toolhead; fits random heights, long descents only, and every cable-path change helping). Proof test: casing off or loosened, homing back at X133, 3 runs |
+| **Touchscreen setup self-check** (fork `probe-check` cda5c79b with "back left" texts; devtools turned on for the run with the user's OK, then removed and KlipperScreen restarted) | ✅ | Tap: probe felt it. Nozzle reached 150 °C, bed warmed to 30 °C, part fan confirmed by the user. New homing notice text shown. Homing check: Z 10 +0.003 / -0.001, Z 40 -0.002 / 0.001, Z 150 -0.026 / 0.027, PASS 135 s. "Did the nozzle touch the bed the first time?" page shown; user saw it touch and tapped Yes; "Self-tests complete" with every row OK. Heaters and fan off afterwards |
+| Pre-merge review fixes (4 Important): the check runs in two parts with the first-touch question between them, so the lift near the top only follows a home the user saw reach the bed; the script sends nothing once a print has started; doc fixes and missing deploy rows. Offline: part flags pick 10/40, 150 and all three; part 2 refuses when Z isn't homed; no G-code is sent while printing; the fork runner passes the part flag | ✅ offline | Not run on the S1 yet |
+| **Two-part check on the S1 screen** (Pi on `dev`: klipper-ui c3c31d2 checked out without the installer, touchscreen b8510caa; devtools on for the run, then removed and KlipperScreen restarted), Settings > Advanced | ✅ | Part 1: Z 10 +0.000 / 0.000, Z 40 +0.001 / -0.001, PASS 113 s; the question dialog (Stop, No, Yes, it touched) fits and Z stayed low while it waited. User saw the first touch reach the bed and tapped Yes. Part 2: Z 150 -0.002 / 0.000, PASS 95 s; "Probe check passed". Nozzle heater off afterwards. Pi `printer.cfg` still has the D-NEW comments (comments only) and Klipper hasn't reloaded the "back left" macro text yet |
+| **Print start after D-143** (`Part Studio 1(3)_PLA_10m15s.gcode`, Overture PLA profile, profile check OK; user: plate clear, PLA loaded), started 09:37 through the `print-job` skill | ✅ | `PRINT_START` stages once each, no retries: bed 55 °C (09:37), nozzle (09:39), home with Z at X45 (09:40:13), nozzle clean with the re-home and park at X133 (09:40:29), cool to 150 °C (09:40:39), mesh (09:41:22), final heat (09:42:35), printing 09:43:07. No probe errors in klippy.log from the print's start. Mesh: left edge +1.40 to +1.65, right edge -0.25 to -0.33 (the known left-high tilt) |
+| Not exercised | | The setup self-check with the two parts; the setup check's No → failure page → Try again path on the screen; a print start since the cable work; homing with the bed at print temperature; the new cable without the rigid casing at X133 (B-24) |
+
+## Run 25: release check for v0.6.1 → next (D-137..D-143), 2026-11-24 (klipper-ui dev 6f416b3, fork dev b8510caa, S1)
+
+Run by Claude from the S1's state, history and logs plus today's tests; what wasn't exercised is named.
+
+| Check | Result | Notes |
+|---|---|---|
+| What goes out has a passing Run on the S1 | ✅ | First power-up setup (D-137): Runs 18 to 20. Queue page (D-139): Run 21. Z homing 5 mm/s (D-140): Run 23. Probe check, homing lifts, homing at X45 (D-141 to D-143): Run 24, incl. a print start. `install.sh` time zone rule (B-26 note): root-installed, reaches printers only when the user runs `install.sh` with sudo |
+| S5 macro and config diff main..dev | ✅ | Macros: one error text (back right → back left). printer.cfg: homing lifts F300, homing X45, `NOZZLE_CLEAN` park X133, Z `homing_speed` 5, comments. No limit, heater or endstop changes |
+| S8 secrets in the main..dev diff | ✅ | Only rule text about never committing them |
+| F1 Klipper | ✅ | ready, v0.13.0-501 |
+| F2 Moonraker | ✅ | v0.10.0-2, no warnings, no failed components |
+| F3 Mainsail from the PC | ✅ | Loads with live temperatures and the finished job |
+| F5 KlipperScreen | ✅ | active, no tracebacks in the last 300 log lines (on fork dev) |
+| F7, F8, F10 partly: home, start a print, mesh | ⚠️ | Run 24 print start: home, nozzle clean, mesh, then the 10 min print completed (Mainsail, F3). Not this cycle: F7 jog, preheat, cooldown, fan, load/unload; F8 upload, pause, resume, cancel by hand (18 prints were canceled since v0.6.1, per history) |
+| F12 under-voltage | ✅ | The only `dmesg` hit is the SD card driver's boot notice |
+| Prints since v0.6.1 (11-10) | ⚠️ | 46 jobs: 25 completed, 18 canceled, 3 shutdowns; 36.5 print hours. Shutdowns 11-15 (Dragon PETG) and 11-16 (Mainboard + Pi Case ×2): cause not recoverable, klippy logs only go back to 11-18. 11-20 and today: STOP (webhooks request) |
+| Update Manager | ✅ | All valid, clean, no warnings. It still lists the branches from before today's checkouts (KlipperScreen queue-scroll, klipper-ui main) until its next refresh |
+| Not exercised this cycle | | S1/S2/S3/S4/S6/S7 by hand (no UI safety code changed since v0.6.1 except the setup pages, whose STOP rail shows in Run 19); F4 Mainsail mobile; F9 live tuning; F11 rollback |
+
+## Run 26 new S1 bring-up: blank card to flashed board, 2026-11-26 (klipper-ui claude/printer-flash-test-346061, new S1 at 192.168.1.161)
+
+Second printer, the production standard (D-172). Toolhead board not connected. Each step with the user's OK.
+
+| Check | Result | Notes |
+|---|---|---|
+| SD card written and verified | ✅ | CB1 V3.0.0 Debian 12 Klipper image; SHA256 matched BTT's; read back block by block, 0 differences. First tries failed because Windows grabbed the card once it saw the Linux partitions (format pop-up): partition table now written last |
+| First boot on Ethernet, TFT35 shows the touchscreen app | ✅ | User: not white anymore. Hostname still `bigtreetech-cb1` |
+| SSH with the project key | ✅ | User ran the key command |
+| `install.sh --printer=s1` | ✅ | Type `s1`, `starstack_s1_common.cfg` linked, Katapult cloned, services active, touchscreen on the fork v0.4.7-359 |
+| Klipper and Moonraker to the pinned versions | ✅ | Klipper v0.13.0-501, Moonraker v0.10.0-2 |
+| Micro4 firmware through Katapult | ✅ | Katapult present; flashed and verified; board reports v0.13.0-501, serial E6647C7403262937 |
+| Starting config deployed (type guard passes) | ✅ | Repo PID kept on the new Pi (no SAVE_CONFIG block there) |
+| Unplugged nozzle sensor stops the printer | ✅ | Reads -14.3 °C, Klipper shuts down: `MCU 'mcu' shutdown: ADC out of range`. Bed sensor 22.6 °C |
+| `deploy-cfg.sh` reports the real state | ❌ → ✅ | It said "ready" before the range check fired a few seconds later; now looks again after 6 s and reported `shutdown` on a second deploy |
+| Not done yet | | Toolhead board, heaters, motors (`STEPPER_BUZZ` for X and E directions), X homing on DIAG gpio13, measuring the bed, brush, Z top; hostname |
+
+### Run 26 new S1 bring-up, part 2: port path and first-boot flash (D-176, D-175), 2026-11-26 (klipper-ui 51ead41, new S1)
+
+| Check | Result | Notes |
+|---|---|---|
+| New helper installed by `install.sh` (user, sudo) | ✅ | Installed copy matches the repo; service active |
+| Board found by the USB port path | ✅ | `serial: /dev/serial/by-path/platform-5310400.usb-usb-0:1:1.0`; Klipper connects, then shuts down on ADC out of range (nozzle sensor unplugged) |
+| Helper `--check` with Klipper shut down | ✅ | "board firmware matches (v0.13.0-501-gc9d904aa9)" |
+| Helper `--flash` with Klipper shut down | ✅ | Built, flashed through Katapult (162 pages verified), "Board firmware updated to v0.13.0-501", result "flashed"; Klipper back in shutdown (sensor still unplugged) |
+| Time from flash to done | ⚠️ → fixed | 2 min wait for ready that can't come; now stops at ready or shutdown (not yet on the S1) |
+
+### Run 26 new S1 bring-up, part 3: toolhead wiring, fans, nozzle heater (D-177), 2026-11-27 (new S1)
+
+| Check | Result | Notes |
+|---|---|---|
+| Toolhead connected, Klipper starts | ❌ → ✅ | Shut down: nozzle -94 °C and bed -109 °C (both open), PZ 5V LED off, a part fan running on the hotend fan line (shutdown runs gpio16 at 100%). With the toolhead unplugged the bed read 23 °C. Cause: the hat-to-toolhead cable was backwards at the hat (user). Fixed: ready, nozzle 23.3 °C, bed 23.6 °C, PZ LED on, `QUERY_PROBE` open |
+| Part fans | ❌ → ✅ | Fan 1 screamed and stopped; scratched turned by hand (bearing). Fan 2 (new model) the same at 50%. Fan 3 pinched wire. Fan 4 still with reversed red/black: did not spin; rewired: spun 1 s at 50% and stalled with a whine, steady at 100% on both connectors. The new model needs 25 kHz (D-177): 20 Hz and 500 Hz none steady at 30/50/70%; 25 kHz all run, 30% clicks, 35% clean; floor 40% |
+| Fan plug wire order | ⚠️ | Production part and heatsink fans come with red and black swapped against the working fan; user re-pinned them. Commissioning step added |
+| Heatsink fan (new model, re-pinned) | ✅ | 100% as soon as the nozzle has a target; user: only the heatsink fan ran |
+| Nozzle heater | ✅ | 24 → 55 °C in about 12 s, peak 57.4 °C, held about 56 °C (prototype PID; PID tune later) |
+| Fan config deployed | ✅ | Live: `cycle_time` 4e-05, `hardware_pwm` True, `off_below` 0.4; 50% runs, 35% request gives speed 0 |
+| Not done yet | | Fan 2 at 100% (probably fine), bed heater, `STEPPER_BUZZ` X and E, X homing on DIAG gpio13, measuring, PETG fan minimums, hostname |
+
+### Run 26 new S1 bring-up, part 4: self-check, motors, X homing (D-178), 2026-12-04 (new S1, now 192.168.0.243)
+
+| Check | Result | Notes |
+|---|---|---|
+| Fan 2 (new model) out of its case | ✅ | Clean at 100/40/50/70%; it scraped in the case: the new fans' blades stick out further, case to be widened (user, Onshape) |
+| Touchscreen first power-up self-check | ✅ | User: all passed (sensors, nozzle tap, heaters, part fan); homing skipped on purpose. Nozzle cooling from 115 °C afterwards, targets 0 |
+| `STEPPER_BUZZ stepper_x` | ✅ | X motor turned; the axis didn't follow at first: X belt slack (user tensioned it) |
+| `STEPPER_BUZZ extruder` (old map, uart 2) | ❌ → ✅ | Shutdown `TMC 'extruder' reports error: DRV_STATUS: 80130090 s2vsa=1 olb=1`, also with the "extruder" unplugged (`801300d0`, a motor still energized). That driver had the Y motor. Coil pairs on X, Y and Z plugs were in the wrong order (user fixed); config corrected (D-178); buzz then clean |
+| UART address map, no motion | ✅ | Enable one driver, read IOIN at every address: X enable → 0, Y → 3 (old map), Z → 1; matched the config, so the swap was in the plugs, not the addresses |
+| Buzz after the fix: extruder, Y, Z, X | ✅ | Each moved only its own motor (user), no driver fault; X `DRV_STATUS 40190000` energized: no flags |
+| Directions (`FORCE_MOVE` +10 mm) | ✅ | X right (toward homing end), Y nozzle further back |
+| `G28 X` | ✅ | Homed at 195.0; user: stopped at the right end with a soft bump. DIAG gpio13 proven, SGTHRS 80 works here |
+| `G28 Y` | ✅ | Homed at 206.0; user: stopped at the back end. DIAG gpio15 proven |
+| Whine after homing | ⚠️ watch | Loud whine with X and Y homed, from Y (stopped when Y was switched off). Held still: 0.8 A StealthChop quiet, 0.5 A quiet, SpreadCycle whines; homed again: slight noise against the end, quiet 5 mm off it. Not reproduced; no config change. Note what ran before it if it returns |
+| PZ probe tap | ✅ (self-check) | Proven by the touchscreen self-check; polling QUERY_PROBE (about 1.3 reads/s) is too slow to catch a tap |
+| Z direction | ❌ → ✅ | `FORCE_MOVE stepper_z +5` moved nozzle and bed closer (the coil-order fix reversed Z): `dir_pin: !gpio0`, deployed D-147, then +5 moved them apart. Unfixed, homing's 3 mm lift would have pressed the nozzle into the bed |
+| Homing spot X45 Y185 | ✅ | After `G28 X Y`: over the bed, clear of edges, clips and screws (user) |
+| `G28 Z` | ✅ | Heated to 150 °C first (D-131), touched the bed and stopped (user), homed `xyz`, nozzle target back to 0 |
+| Extruder direction | ✅ | 200 °C (78 → 200 in about 40 s), Z raised 10 mm, `M83` `G1 E10 F120`: plastic came out (user). Nozzle off after |
+| Not done yet | | Measuring bed corners (X0/Y0, travel), brush, Z top, PETG fan minimums, fan case, hostname |
+
+### Run 26 new S1 bring-up, part 5: front-left corner (X0 Y0), 2026-12-04 (new S1, 192.168.0.243)
+
+| Check | Result | Notes |
+|---|---|---|
+| X20 Y20 at Z5 | ✅ | About 20 mm from the left and front edges (user): limits lowered to X -2, Y 0 (deploys D-148, D-149; the first edit only matched X) |
+| Stepping to X0 Y0 (10, 5, 0) | ✅ | Clear of the frame at every step (user) |
+| X0 Y0 with endstops 195 / 206, at Z5 | ⚠️ | 2 mm inside on X, 3 mm past the front on Y (user): endstops 197 / 203, homing spot X47 Y182 to stay in place (D-150) |
+| Same at Z1 after `G28 Z` | ⚠️ | Both off the bed: X 2-3 mm, Y 1-2 mm (user; the Z5 reading had parallax): endstops 194.5 / 201.5, homing spot X44.5 Y180.5 (D-151) |
+| Full `G28`, X0 Y0 at Z1 | ✅ | On the corner (user). Travel reaches 2.5 mm left of the bed edge. Read by eye, about ±1 mm |
+| X180 Y180 at Z1 (corner layout) | ⚠️ | About 5 mm inside the right and back edges (rough look) |
+| Plate size | ✅ | 188 x 192 mm (user). Layout (user): build area 4 mm from the left, right and back edges, 8 mm from the front for the purge line |
+| X0 Y0 measured carefully at Z1 | ✅ | 2.5 mm right and 2 mm behind the plate's corner: endstops 193 / 195.5, `position_min` X -4 / Y -6, homing spot X43 Y174.5 (same physical place), deploy D-152 |
+| Centered layout at Z1 after full `G28` | ✅ | X0 Y0: 5 mm from the left, 8 from the front; X180 Y180: 4 from the right, 4 from the back (user). Y sums to 192 exactly, X to 189 vs 188 (eye reading): travel is to scale, no further change |
+| Purge park at Y -4 (this printer only) | ✅ | `[gcode_macro _SS] variable_start_park: [0, -4, 15]` in `config/s1/printer.cfg` (deploy D-153); live `start_park` [0, -4, 15], `purge_mm` still 50 (rest of _SS intact). X0 Y-4 at Z1: over the plate, about 4 mm from the front edge (user). First purge line not printed yet |
+| Not done yet | | First purge line (outside the mesh: watch its squish), Orca `printable_area` 180 x 175 vs 180 x 180, brush, Z top, mesh area, park values, PETG fan minimums, fan case, hostname |
+
+### Run 26 new S1 bring-up, part 6: brush and Z homing spots, 2026-12-04 (new S1, 192.168.0.243)
+
+| Check | Result | Notes |
+|---|---|---|
+| Brush found by jogging at Z15 | ✅ | Behind the plate's back middle: bristles from Y186 to about Y191 at X90 (user), so 5 mm deep, center Y188.5 |
+| Brush height | ✅ | Tip touches the bristles at Z2.5 (user); `brush_z` 2.0 to scrub |
+| Y wipe | ✅ | `wipe_dist_y` 2 on this printer only: the shared 5 would leave the 5 mm brush and drag over the plate's back edge (Y184) |
+| `NOZZLE_CLEAN` (deploy D-154) | ✅ | Wiped well (user); no errors, ended homed at 150 °C. The re-home went to the homing spot, not `park_x`: the bed box is still empty |
+| Z homing spot moved onto the back flanges | ✅ | Y186, outside the build volume, like the prototype (user; deploy D-155): `G28` touched and stopped (user) |
+| Spots shifted 3 mm (user) | ✅ | Homing X46 Y186, clean spot X128 Y186 (deploy D-156); `G28` homed at X46 Y186, no errors. X128 not exercised yet (needs the bed box) |
+| Spots 10 mm further (user) | ✅ | Homing X56 Y186, clean spot X118 Y186 (deploy D-157); `G28` and `NOZZLE_CLEAN` no errors, both homed Z at X56 Y186 (bed box still empty) |
+| Bed box D-158 (Y 0 to 186) | ⚠️ | Deployed by a stopped command, never homed with; replaced by D-159 |
+| Bed box 180 x 180 plus 2 mm windows at both spots (user) | ✅ | Z homes in place in the box or within 2 mm of X56 Y186 or X118 Y186, anywhere else at the homing spot (shared `[homing_override]`, 13 positions rendered, prototype unchanged). Branch pushed, `deploy-cfg.sh D-159 --cfg --install` (install stopped at step 9, the update helper's sudo; files were in place, so a firmware restart loaded them). `G28` at X56 Y186; `NOZZLE_CLEAN` re-homed at X118 Y186, no errors |
+| Brush X checked, clean spot moved right (user) | ✅ | Nozzle at X90 read about 5 mm left of the brush center; X0 and X180 both about 4 to 5 mm in from the plate edges, so X is right and the brush sits off center: `brush_x` 95. Clean spot back to X131 (X118 came from misreading "10 mm more" as continuing left; user: too far left). Deploy D-160; `G28` at X56, `NOZZLE_CLEAN` re-homed at X131 Y186, no errors |
+| Brush center jogged at Z5 (user) | ✅ | X95 read 3 mm right of center: `brush_x` 92 (deploy D-161). `G28`, then `NOZZLE_CLEAN` centered on the brush (user), re-homed at X131 Y186, no errors |
+| Mesh area 10 to 170, park X0 Y180, Y DIAG marker cleared (deploy D-162) | ✅ | Live `_CLIENT_VARIABLE` park X0 Y180 for pause and cancel. `G28`, then `BED_MESH_CALIBRATE` 3 x 3 over 10,10 to 170,170 at 150 °C: no errors, no retries. Rows front to back: [-0.020, 0.423, 0.987], [-0.238, 0.145, 0.771], [-0.320, 0.242, 1.025]: right side about 1.0 to 1.3 mm higher than the left over 160 mm, front to back nearly flat. Tram before the first print. Park move to X0 Y180 Z10 done (check over the plate: user) |
+| Tram: X gantry bracket (the bed has no screws, user) | ✅ | First adjustment went the wrong way: right side +2.10 to +2.17 mm. Second (user): 3 x 3 rows front to back [0.092, -0.024, -0.029], [-0.139, -0.281, -0.268], [0.139, -0.164, 0.014]: 0.42 mm range (warning above 1.5), left to right within about 0.1 mm; the middle row dips about 0.2 mm (bed shape, not tilt). No probe errors |
+| First print: 3DBenchy, Overture PLA, 0.20mm Balanced (`print-job`, repo profile, check OK) | ❌ | First start canceled by a wrong PETG answer at the filament check (user); `loaded_material` set back to PLA, restarted. `PRINT_START` ran through: nozzle clean at X92, mesh (range 0.35 mm, same shape as after the tram), purge line at Y -4 looked good (user). Printing at 3% after 165 s. Peeled off the textured PEI side; canceled (user). Cause not known yet: the PLA profile turns the part fan to 100% at layer 2 (fan off on layer 1, `full_fan_speed_layer` 0, minimum 100%) and this unit's fans are stronger than the prototype's; plate cleanliness and first layer squish not checked |
+| Not done yet | | Moved to part 7 |
+
+### Run 26 new S1 bring-up, part 7: Y and E driver slots swapped, 2026-12-04 (new S1, 192.168.0.243)
+
+| Check | Result | Notes |
+|---|---|---|
+| Y and E swapped on the board (user) | ✅ | The Y cable rerouted to clear the screen. Y now on the prototype's Y slot (step gpio23, dir gpio22, enable !gpio24, uart 3, DIAG jumper moved to gpio12), E on the prototype's X slot (step gpio26, dir !gpio25, enable !gpio27, uart 2); each motor kept its own dir polarity. Deploy D-163: ready, no klippy.log errors, live configfile shows the new pins |
+| `G28 Y` | ✅ | Stopped at the back (user), homed at Y195.5, no errors |
+| Extruder direction | ✅ | `M109 S200`, `G1 E10 F120`: plastic came out (user); heater off after. Still the Galileo 2 values (rotation_distance 47.088, gear ratio 9:1), not the custom extruder |
+| Benchy retry on smooth PEI with glue | ❌ | Canceled during `PRINT_START`, 0 s printed; reason not recorded |
+| Z repeatability before reseating the plate | ❌ | Same home: center 0.004, X40 Y40 -0.154, X20 Y20 -0.200 (touches spread 0.081). After a new `G28`: X20 Y20 +0.074, center +0.159. The spots shifted by different amounts (0.155 and 0.274), so the plate was moving, not only Z0 |
+| Z repeatability after reseating the plate (user wiped the magnet and plate underside) | ✅ | Three `G28` then `PROBE` at X90 Y90: 0.172, 0.166, 0.166 (range 0.006 mm), touches within 0.004 mm. Homing is repeatable; the center sits about 0.17 mm above the homing spot height, which the mesh in `PRINT_START` covers |
+| D-164 deployed: early heat, skip at 148 °C or hotter, mesh 20 to 160 | ✅ | Live config checked after a firmware restart by hand (install stopped at the update helper's sudo) |
+| `G28` with a hot nozzle cooling (176 to 154 °C, heater off) | ✅ | No heat or wait, 26 s, no errors. The nozzle hadn't cooled below 148 °C, so the cold path wasn't exercised |
+| Center probe after that home, nozzle cooling at about 120 °C | ❌ | 0.352, 0.351, 0.349: 0.351, about 0.18 mm off the steady homes (0.166 to 0.172). The home and/or probe while the temperature moved shifted Z0. User picked A: skip the 150 °C wait only for a heater steady at 150 °C or hotter |
+| Cold `G28` after D-165 (29 °C) | ✅ | 150 °C set at the start: 33 °C at 3 s while X homed, Y homed by 6 s, at the homing spot by 9 s with "Nozzle to 150°C to probe". 149 °C at 32 s, peak 152.0, held, Z touched at about 47 s at 150.9 °C, heater back off, done in 55 s, no errors |
+| Center probe right after it (nozzle cooling 150 to 143 °C, like the 0.166 to 0.172 reference) | ❌ | -0.137, -0.137, -0.138: -0.137, about 0.30 mm off the reference. Readings so far, center vs homing spot: 0.004, 0.159, 0.166 to 0.172 (3 homes), 0.351 (home while cooling), -0.137. Each set is tight, but the gap between the homing spot and the center changes from session to session, while the plate was reseated and its corner pressed in between. Suspect: the homing spot on the plate's back flange, or the plate, moves |
+| Homing spot X56 Y186 probed right after that home (nozzle cooling at 93 °C) | ❌ | -0.158, -0.159, -0.316: about 0.16 mm low (cooling) and one touch 0.16 mm deeper still |
+| Steady 150 °C, Z homed at X61 Y186 (5 mm toward the wiper, runtime `SET_GCODE_VARIABLE` only, user), then X61 Y186 and the center three times each, alternating | ⚠️ | Center: 9 touches -0.134 to -0.136, all tight: -0.135 every time. X61 Y186: 0.001, 0.000, -0.001, 0.000, 0.001 but also -0.316, -0.233, -0.235 (3 of 9 touches 0.23 to 0.32 deep, no pattern). X61 is no better than X56: the flange gives way under some touches; the center doesn't. -0.135 matches the -0.137 after the cold home, so at a steady temperature home and center agree. Runtime spot set back to X56 |
+| Bed mesh with `samples_tolerance` 0.05 (D-166), steady 150 °C, bed cold, `G28` at X56 | ✅ | 27 touches, no retries, no errors; every point's 3 touches within 0.004 mm. Rows front to back (X20, X90, X160): [-0.223, 0.109, 0.548], [-0.415, -0.129, 0.354], [-0.166, 0.071, 0.602]: range 1.02 mm (warning 1.5). Center -0.129, close to the -0.135 before |
+| Tilt since the tram | ❌ | After the tram (part 6) left to right was within about 0.1 mm (range 0.42). Now the right side is 0.77 mm higher than the left over 140 mm, front, middle and back alike: the X gantry tilt moved. Check the X gantry bracket screws, then tram again |
+| Re-tram after checking the X gantry bracket screws (user) | ✅ | Mesh at a steady 150 °C, tolerance 0.05: no retries, no errors. Rows front to back: [-0.119, -0.169, -0.129], [-0.322, -0.401, -0.319], [-0.061, -0.170, -0.061]: right minus left -0.010, 0.003, 0.000; range 0.34 mm, the middle row dips about 0.25 mm (bed shape, as in part 6) |
+| Second mesh, same conditions, new `G28` | ✅ | No retries, no errors. Every point within 0.002 mm of the first mesh; range 0.341, right minus left -0.010, 0.005, 0.002. The tram holds and Z homing at X56 repeated this time |
+| Benchy retry: Overture PLA, 0.20mm Balanced, smooth PEI with glue, fan unchanged (user) | ✅ | Completed, 67 min, 3995 mm of filament; "finished just fine" (user). `PRINT_START` mesh 20 to 160: rows front to back [0.004, -0.027, 0.029], [-0.184, -0.300, -0.161], [0.078, -0.032, 0.070], range 0.38 mm, left to right within 0.07 |
+| PID tune at print temperatures (after the Benchy, head at Z100, part fan off) | ✅ | Nozzle at 200 °C: Kp 33.715, Ki 3.746, Kd 75.859 (was 32.936, 3.852, 70.400). Bed at 60 °C: Kp 63.290, Ki 1.090, Kd 918.499 (was 61.377, 1.041, 904.551). `SAVE_CONFIG` (backup `printer.cfg.pre-pid`), ready, live values match; copied into the repo `printer.cfg` block. `SAVE_CONFIG` also stored the Benchy's mesh as profile `default` on the Pi (not copied: `PRINT_START` meshes every print) |
+| Z top, nozzle at the center (session-only `SET_KINEMATIC_POSITION` offset of 10 mm above the 165 limit) | ✅ | Gap to the top measured by the user: 14.4 mm at Z170, 9.4 mm at Z175, so the top is about 184.4 and the steps agree. `position_max` 182 (user), build height stays 180; no `NEW-S1` values remain. Deployed (D-167): live Z max 182, `G28` after it homed normally |
+| Preset check on the printer (D-168): Benchy sliced with `StarStack S1 Prototype`, uploaded as `Benchy PROTO test.gcode` and started on the new S1 | ✅ | Refused within 8 s: state cancelled, bed and nozzle targets 0 (nothing heated), card "The file was sliced for another printer", detail "file StarStack S1 Prototype, this printer StarStack S1". Test file left on the printer (user deletes it) |
+| Full install by the user (`ssh -t ... "bash ~/klipper-ui/install.sh --printer=s1"`, user typed both passwords; `./install.sh` failed: the file isn't executable, the README runs it with bash) | ⚠️ | All 10 steps ran, Klipper ready. Update helper installed and enabled (`starstack-update.service`, `/usr/local/lib/starstack/starstack-update.py`, 2026-12-06 00:13 UTC). Time zone rule not added: step 4 checks it before step 9's sudo prompt, so it printed "not checked (needs sudo)"; the Pi is still on UTC |
+| `install.sh` asks for sudo at the time zone step when run at a terminal | ✅ | `tz_install` and `tz_rule_state` run on the Pi with a stub sudo (no real sudo, nothing changed): under `script` (a terminal) it asked once, then added the rule; with no terminal (pi.sh) it printed "not checked (needs sudo)" as before. `bash -n` OK. Real run by the user after D-169: step 4 printed the new line and asked for sudo once, then "ok: touchscreen can set the time zone" (the rule was already in place and matched, so an earlier run had added it); step 9 didn't ask again. `timedatectl set-timezone UTC --no-ask-password` as biqu through pi.sh: allowed, so the rule works. Pi still on UTC |
+| Preset check accepts the right file on the new S1 | ✅ | `3DBenchy Overture PLA.gcode` (sliced as `StarStack S1`) started: past the file and filament checks to `stage` bed (heating) within 2 s, no error card; canceled on purpose, heaters back to 0 |
+| Bench hostnames (D-183) | ✅ | Prototype renamed by the user with sudo: `starstack-s1-prototype`. New S1: user's interactive install added the updated rule, then through pi.sh as biqu `hostnamectl set-hostname starstack-s1 --no-ask-password` and `systemctl restart avahi-daemon --no-ask-password` worked (was `bigtreetech-cb1`). From the PC: `starstack-s1.local` reaches the new S1, `starstack-s1-prototype.local` the prototype, `bigtreetech-cb1.local` gone. The Pi has no `avahi-resolve` (told the fork session). New S1's `/etc/hosts` still lists `bigtreetech-cb1` (harmless, `myhostname` resolves the new name) |
+| `G28 X Z` from X90 Y90 Z10 after D-171 (review fix: X or Y homed in the same `G28` means go to the homing spot) | ✅ | X homed (X193), then the head went to X56 Y186 before touching Z, ended X56 Y186 Z3, reply ok, no error. Before the fix the template read X90 Y90 before `G28 X` and would have probed past the plate edge. `G28 Y Z` not run: same condition |
+| Not done yet | | Moved to Run 27 prototype update. The Pi's password (typed into a chat). Done or dropped (user, 2026-12-05): fans and fan case fix |
+
+## Run 27 prototype update: dev on the old prototype, 2026-12-05 (klipper-ui dev c5f2f65, prototype 192.168.0.102)
+
+| Check | Result | Notes |
+|---|---|---|
+| Effective config, live v0.7.0 file vs dev (`s1_common.cfg` + `config/s1-proto/printer.cfg`), key by key | ✅ | Only the planned changes: `[homing_override]`, `_PROBE_HOT`, tolerance 0.3 to 0.05, new `_SS` preset and `_HOME_SPOT`. Extruder, travel, brush, mesh 10 to 170, PID unchanged |
+| Install on dev with `--printer=s1-proto` (user, interactive) | ✅ | All 10 steps; shared file linked; time zone and hostname rule added; firmware kept at the host's Klipper version; Klipper ready |
+| Deploy `config/s1-proto/printer.cfg` | ✅ | Type guard passed (s1-proto), SAVE_CONFIG kept, ready, no klippy errors; live values as in the repo |
+| Refuses a file sliced for the new S1 (`Benchy S1 refuse test.gcode`, `StarStack S1`, PLA) | ✅ | Cancelled at once, bed and nozzle targets 0: "The file was sliced for another printer (file StarStack S1, this printer StarStack S1 Prototype)" |
+| Accepts a file sliced for it (`3DBenchy PETG proto.gcode`, `StarStack S1 Prototype`, PETG loaded) | ✅ | Past the file and filament checks to `stage` bed (heating to 80) within 2 s, no error; canceled on purpose, heaters 0 |
+| Files on the prototype the check now refuses | ⚠️ | 100 of 189 have `PRINTER="StarStack S1"` (sliced before the Prototype preset, with the old 180 x 175 x 164 volume, so they'd fit, but the name no longer matches). 80 have no `PRINT_START` and 7 have no `PRINTER=`: unchanged (they skip the check). Reslicing waits for the user's choice |
+| Old files moved out of the way (user: reslice when needed, remove all the old files; move, not delete) | ✅ | Moonraker `files/move`: 177 files plus the `Camp` and `Demo Parts` folders into `gcodes/old/`, 0 failures. Top level now holds only `3DBenchy PETG proto.gcode`; 189 files in all, 188 under `old/`. Nothing deleted. An old file is resliced with the Prototype preset when it's wanted (print-job skill) |
+| Not done yet | | The Pi's password (typed into a chat) |
+
+## Run 28 hostname step: touchscreen printer name step on the new S1 (D-183), 2026-12-06 (KlipperScreen-starstack claude/hostname-setup-f7c8d8 5a296f0a as a local bundle, klipper-ui rule from D-183, new S1 192.168.0.243)
+
+Driven remotely with the bench test helper; 8 screenshots were kept by the hostname session. Fork PR StarStackCo/KlipperScreen-starstack#22, merged into fork dev as 7b29b6fb.
+
+| Check | Result | Notes |
+|---|---|---|
+| Name page | ✅ | Shows "Optional", the current address and a grayed-out Rename; about 85 px spare, enough for the 2-line clash warning |
+| Skip | ✅ | Went on to Self-check; name stayed `starstack-s1` |
+| Typing | ✅ | "Bench Test 1!" became `starstack-s1-bench-test-1.local`; the typing page fits above the keyboard with STOP visible |
+| Confirm, Go back | ✅ | Dialog shows the new address; Go back left the name unchanged |
+| Rename | ✅ | Hostname changed, avahi restarted, green "Renamed" message, setup moved on. The PC reached `starstack-s1-bench-test-1.local`; `starstack-s1.local` stopped answering |
+| Back after renaming | ✅ | Shows the new address, Rename grayed out |
+| No false clash warning | ✅ | Back on `starstack-s1`, the only answer was the printer's own address; the query also found the prototype at 192.168.0.102 |
+| Clash warning with a second `starstack-s1` on the network | Not run | No second printer with that name; unit test only |
+| Rename without the polkit rule | Not run | Would need the prototype changed; unit test only |
+| Restored | ✅ | Name `starstack-s1`, touchscreen on `starstack` 94dcf6e9 at Home, test helper off and its files removed, test branch deleted |
+
+## Run 29: a Benchy on each printer before v0.8.0, 2026-12-06 to 12-08 (new S1 192.168.0.243 on 4706e00 code, prototype 192.168.0.102 on dev c5f2f65)
+
+| Check | Result | Notes |
+|---|---|---|
+| New S1: `3DBenchy Overture PLA.gcode` (`StarStack S1`, PLA) through `PRINT_START` | ⚠️ | Every stage ran (bed, nozzle 185, home at X56 Y186, clean, cool 150, mesh, final 205), printing about 6 min in. First mesh failed at X20 Y20: touches 0.003 and -0.146, all 5 tolerance retries exceeded 0.05; the retry re-homed and passed (each point within 0.004 mm, range -0.08 to +0.27). User: the smooth side has a divot at that corner from a crash during the first setup, likely the cause; next try on the other side or another sheet |
+| Prototype: `3DBenchy PETG proto.gcode` (`StarStack S1 Prototype`, PETG) through `PRINT_START` | ⚠️ | Heating, home at X45 Y185, clean ran; soak skipped by the user. First mesh point X10 Y10: "No trigger on probe after full movement" (down to Z -5); the retry re-homed and passed with one tolerance retry at X90 Y170. Printing about 10 min in. User: a long hard PETG string hung from the nozzle after hours hot in the earlier tests and set the probe off in the air until removed. Not a config change: mesh area, probe speed and homing spot are as before |
+| Both prints | Canceled | By the user (going to bed): S1 at about 9 min of printing, prototype at about 5. Neither counts as the release print yet |
+| Second try, 2026-12-06 morning (user: S1 textured PEI side, prototype clean nozzle) | | Both `PRINT_START` passed on the first mesh, one tolerance retry each (no re-home) |
+| Prototype: `3DBenchy PETG proto.gcode` | ✅ | Completed, 63 min of printing (08:10 to 09:17). The user's look at the part not recorded yet |
+| New S1 on textured PEI | ❌ | PLA came off the plate at about 19 min, no curling (user). Mesh range 0.312, middle row about 0.2 low |
+| New S1 on the smooth side again | ❌ | Mesh passed first try (range 0.342, X20 Y20 clean). Print quality suddenly went bad; canceled at 38 min, a restart was bad too (canceled at 3 min). Cause (user): the hotend heatsink block was loose, from a frame design flaw that let the Z tower rotate about X; user made a new, stiffer bracket |
+| `Benchy PROTO test.gcode` on the new S1 | ✅ | Refused by the preset check (D-182): "sliced for another printer". A few following lines of the file still reached Klipper and were refused only because the printer was cold and unhomed (B-31) |
+| New S1 after the bracket, 2026-12-08 13:03 | ✅ | `3DBenchy Overture PLA.gcode` completed, 66.6 min, the user calls it perfect. This is the new S1's release print |
+| Not done yet | | The user's verdict on the prototype Benchy. The smiley problem (Run 31) is open; decide with the user whether it blocks the release |
+
+## Run 30: back flange X56 vs X60 vs bed center on the new S1, 2026-12-06 (new S1 192.168.0.243 on 4706e00 code; last row on the f32721e printer.cfg)
+
+| Check | Result | Notes |
+|---|---|---|
+| User looked at the homing spot after `G28` | ⚠️ | X56 Y186 is right on the edge of the back flange's support; jogged at Z5 to X60, which sits more over it (user) |
+| `PROBE_ACCURACY SAMPLES=5` at X56 Y186, X60 Y186, X90 Y90, two rounds, steady 150 °C (`_PROBE_HOT FORCE=1`), Z homed once at X56 | ✅ | Round 1 ranges: X56 0.146 (first touch 0.145 deep, then four within 0.004), X60 0.021 (first touch 0.02 deep), center 0.0044. Round 2: X56 0.0038 (avg 0.1446), X60 0.0031 (avg 0.1425), center 0.0025 (avg -0.2369). No measurable difference between the two spots; the deep touches were the first after heating. A real `G28 Z` at X60 not run (the override sends the head to X56 from there) |
+| Z0 from that `G28` vs the probe at the same spot | ⚠️ | Touches at X56 read +0.14 after homing there: that homing touch went about 0.14 deeper than a settled one. Homing has no tolerance retry; the mesh absorbs most of a Z0 error (D-181). Not repeated yet: five `G28 Z` in a row would show whether it happens every time |
+| `_HOME_SPOT` x 60 deployed (label D-186), `G28` and `NOZZLE_CLEAN` | ✅ | Klipper ready, no log errors, live x 60. `G28` homed Z at X60 Y186; `NOZZLE_CLEAN` wiped and re-homed at X131 Y186, no errors. Then Z5 and nozzle heater off by hand (the macro ends at Z0, 150 °C, for `PRINT_START`) |
+
+## Run 31: a flat 60 mm part prints badly on the new S1, 2026-12-08 (new S1 192.168.0.243 on Ethernet, dev 5e0a03d config)
+
+| Check | Result | Notes |
+|---|---|---|
+| Slice settings: `Part Studio 1 Overture PLA.gcode` (the smiley, file dated 12-06) vs `3DBenchy Overture PLA.gcode` (file dated 12-04) | ✅ same | Both from the repo profile on the command line, no per-object settings, same `PRINT_START` line. Only 5 footer settings differ, all the build volume (D-182). The presets installed in Orca on this PC equal GitHub `dev` key for key; `main` differs only in the volume |
+| Smiley model | ✅ | 60 x 60 x 5 mm, bottom one flat face of 2482 mm² at Z0; first layer is an outer wall plus a solid bottom. Both parts print centered (smiley X60 to 120, Y60 to 120) |
+| 12-08 12:53 smiley run vs 13:03 Benchy run (klippy.log) | ⚠️ | Smiley printed 2.5 min, then the log stops with no error (power cut or reboot). Its 3 x 3 mesh read -0.21 to -0.61 with a 0.35 mm dip in the middle; the Benchy's 10 min later read -0.07 to +0.47, left side high. Touches repeated in both, so the plate sat differently. The bracket was already fitted before both (user) |
+| Smiley again, plate reseated | ❌ | Mesh matched the Benchy's within 0.03 mm except X20 Y90 (3 tolerance retries, touches alternating 0.156 and 0.22). First layer bad: nozzle too high in the middle (user) |
+| Dense mesh 7 x 7 over X50 to 130, Y50 to 130, bed 60 °C, bicubic (Lagrange stops at 6 per axis) | ✅ | No retries. Smooth tilt, right side about 0.2 mm lower over 80 mm, no dip. The 3 x 3 surface matches it within 0.02 mm under the part except the back edge Y117 to 130 (0.03 to 0.08 too low). The mesh is not the cause |
+| Live Z offset during the smiley's first layer (`SET_GCODE_OFFSET Z_ADJUST` from chat; the touchscreen has none, B-29) | ❌ | -0.025, -0.050, -0.025: at -0.100 the middle still had gaps and the line ends were over-extruded (user). Not a Z problem. Offset reset to 0 |
+| Reading | | Gaps on long fast lines and blobs where the head slows point to flow not keeping up at speed (first layer speed against the Revo's melt rate, pressure advance 0.04 from the Overture PLA filament profile (`config/s1/orca/filament/Overture PLA.json`, which overrides the config's 0.025 in `config/s1_common.cfg`, D-094), not tuned on this unit, or extruder grip). The Benchy's short first-layer lines never reach speed. Not tested yet |
+| Also seen | | The touchscreen went white during this test; the user restarted the S1 (B-30). The S1 was on Wi-Fi at 192.168.0.124, which this PC (Wi-Fi) couldn't reach while the user's Ethernet PC could; back on Ethernet at .243 it answers on both |
+## Run 32: proto X axis and E drive on the new S1, proto fans tried, then production fans back, 2026-12-09 and 12-10 (new S1 192.168.0.243 on 4706e00 code; `printer.cfg` = the f32721e standard)
+
+The user moved the prototype's X axis and extruder drive onto the new S1 (the old S1 X axis moved much harder by hand; X and the Galileo 2 drive are the same design on both printers, and the old one bound because its X pulley was a different brand, slightly thicker, which rubbed in its mounting; the user has fixed that, see B-33). The toolhead keeps the Galileo 2 extruder (user), so the shared extruder values stayed (Galileo 2 on the S1's own toolhead; the prototype's planetary extruder values were not used). Part 1 ran with the prototype's fans fitted and a Pi-only edit (the three 25 kHz `[fan]` lines commented out with `#PROTO-FANS#`, backup `printer.cfg.pre-fanproto`). Part 2 put the production fans back and restored the standard file, so the unit ends on the repo's standard config.
+
+Part 1: prototype fans, Pi-only edit (2026-12-09)
+
+| Check | Result | Notes |
+|---|---|---|
+| Hostname `starstack-s1`, type `s1`, standby, live `printer.cfg` vs repo | ✅ | Only differences: one comment and the saved bed mesh |
+| Part fan `M106` S255, S128, S90, S64 (12 s each, 8 s in the first pass) | ✅ | Klipper reported 1.0, 0.50, 0.25 as commanded; user heard it clean at all four, including 25 %, which the 40 % floor never allows |
+| Heatsink fan with the nozzle target at 60 °C | ✅ | Speed 1.0 as soon as the heater had a target (28 °C), still 1.0 at 60 °C. Klipper runs a `heater_fan` whenever its heater is on, so this does not show the 50 °C threshold |
+| `G28` (cold nozzle, heated itself), then `G28 X` three times | ✅ | Homed xyz, ended at X60 Y186 Z3. The three X homes read 193.003, 193.003, 193.0; no stall or shutdown in the log. Sensorless X trigger repeats to 0.003 mm on the proto X axis |
+| `G1 E10 F120` twice at 210 °C | ✅ | Extruder pushed both times (user) |
+| 60 mm smiley first layer, user's own file, proto fans | ✅ | Gaps in the middle filled (user). Blobby line ends and the later layers not reported |
+
+Part 2: production fans back, standard config (2026-12-10)
+
+| Check | Result | Notes |
+|---|---|---|
+| Restore: `printer.cfg.pre-fanproto` copied back (the edited file kept as `printer.cfg.protofans-edit`), one idle restart | ✅ | Klipper ready; live file = repo `config/s1/printer.cfg` except the same comment and the saved mesh; no `PROTO-FANS` left |
+| Part fan `M106` S255, S128, S102, S90 | ✅ | Klipper reported 1.0, 0.50, 0.40 and 0.0 (35 % is under the 40 % floor, off by design). User heard it clean at 100, 50 and 40 % (two passes, the second 15 s per step) |
+| 60 mm smiley, user's own file, production fans, standard config | ✅ | Print looks good (user, 2026-12-10). First layer and later layers not itemized |
+| Benchy with the production fans | ✅ | Good (user, 2026-12-10), first layer good too. Details (time, surface) not given |
+
+Reading so far: the gappy first layer in Run 31 went away when the stiff old X axis was replaced by the prototype's. The old axis's bind is explained (the thicker pulley, user), which fits the first layer, but no print was run after the pulley fix. One print on one axis, so not a repeat; the first-layer speed, pressure advance and extruder grip suspects are not ruled out for good. The smiley now also prints well with the production fans on the standard config, so the fix holds on the shipping setup; the Benchy and its first layer are good too (user).

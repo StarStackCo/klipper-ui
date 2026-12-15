@@ -22,9 +22,9 @@ if [ "$1" = "--set" ]; then
 fi
 
 val() { [ -n "$2" ] && echo "$1: $2" || echo "$1: (not found)"; }
-# SoC chip ID: /proc/cpuinfo Serial where the kernel gives one, else the Allwinner sunxi chip ID
-soc=$(sed -n 's/^Serial[^:]*: *//p' /proc/cpuinfo 2>/dev/null | head -n1)
-[ -z "$soc" ] && soc=$(sed -n 's/^sunxi_chipid[^:]*: *//p' /sys/class/sunxi_info/sys_info 2>/dev/null | head -n1)
+# SoC chip ID: the device tree's serial-number (BTT CB1, read 2026-12-15); /proc/cpuinfo has none there
+soc=$(tr -d '\0' < /proc/device-tree/serial-number 2>/dev/null)
+[ -z "$soc" ] && soc=$(sed -n 's/^Serial[^:]*: *//p' /proc/cpuinfo 2>/dev/null | head -n1)
 # Board ID: the USB serial the RP2040 reports (from its flash chip), read from the by-id name Klipper uses
 board=$(ls /dev/serial/by-id 2>/dev/null | sed -n 's/^usb-[A-Za-z0-9]*_rp2040_\(.*\)-if00$/\1/p' | head -n1)
 cfgrepo=$(readlink -f ~/printer_data/config/starstack_s1_common.cfg 2>/dev/null | sed 's|/config/[^/]*$||')
@@ -35,7 +35,7 @@ val soc_id "$soc"
 val board_id "$board"
 val board_firmware "$mcuver"
 val machine_id "$(cut -c1-12 /etc/machine-id 2>/dev/null)"
-val mac_eth0 "$(cat /sys/class/net/eth0/address 2>/dev/null)"
+val mac_eth "$(cat /sys/class/net/end0/address /sys/class/net/eth0/address 2>/dev/null | head -n1)"
 val mac_wlan0 "$(cat /sys/class/net/wlan0/address 2>/dev/null)"
 val hostname "$(hostname)"
 val printer_type "$(cat "$STATE/printer" 2>/dev/null)"

@@ -28,11 +28,8 @@ LIFT = "F300"  # D-109: Z moves up at 5 mm/s, faster hits the frame resonance
 
 # same wording as the touchscreen's (fork ks_includes/ss_probe_check.py FIX); keep them matched
 FAIL_TEXT = [
-    "1. Turn the printer off and unplug it.",
-    "2. Check the heatsink and nozzle screws are tight and no plastic is on the nozzle.",
-    "3. Check the toolhead cable has slack with the head at the front left and Z down.",
-    "4. Check nothing is stuck to the bed at the back left.",
-    "5. Plug it in, turn it on and run the self-check again.",
+    "1. Ensure the nozzle is clean and the bed is clean.",
+    "2. Ensure the toolhead wire is tightly secured at both ends.",
 ]
 
 

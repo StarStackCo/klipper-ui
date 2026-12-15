@@ -29,7 +29,7 @@
 | `SET_FLOW`, `FLOW_ADJUST` | Flow ±1/±5 | M221 | Low | Clamped 40–120 % |
 | `PREHEAT[_PLA/_PETG/_TPU]` | Preheat | M104/M140 ≤ 240/80 (TPU bed 50, D-082) | Low | Blocked while printing. idle_timeout |
 | `COOL_DOWN` | Cool down | Heaters + fan off | Low | Blocked while printing |
-| `LOAD_FILAMENT` | Load | Heat + 110 mm extrude (50 + 60 purge) | Medium | Temperature gate, state gate, timeout |
+| `LOAD_FILAMENT` | Load | Heat + 110 mm extrude (50 + 60 purge); when idle and Z homed, first lifts Z by 10 mm (capped at Z max, 10 mm/s) | Medium | Temperature gate, state gate, timeout |
 | `PURGE_MORE` | Purge more | 60 mm extrude | Low | `can_extrude`, state gate |
 | `UNLOAD_FILAMENT` | Unload | Heat, tip forming (`_SS_FORM_TIP`, D-125), 100 mm retract | Medium | Temperature gate, state gate, timeout |
 | `FILAMENT_DONE` | Done | Nozzle heater off (unless paused) | Low | — |

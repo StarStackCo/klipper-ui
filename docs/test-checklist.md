@@ -709,3 +709,14 @@ Part 2: production fans back, standard config (2026-12-10)
 | Benchy with the production fans | ✅ | Good (user, 2026-12-10), first layer good too. Details (time, surface) not given |
 
 Reading so far: the gappy first layer in Run 31 went away when the stiff old X axis was replaced by the prototype's. The old axis's bind is explained (the thicker pulley, user), which fits the first layer, but no print was run after the pulley fix. One print on one axis, so not a repeat; the first-layer speed, pressure advance and extruder grip suspects are not ruled out for good. The smiley now also prints well with the production fans on the standard config, so the fix holds on the shipping setup; the Benchy and its first layer are good too (user).
+
+## Run NEW mesh-points-smush: mesh points, nozzle smush, fault cause on the new S1, 2026-12-14 (new S1 192.168.0.124 on b0e529e code; fork `mesh-points-fault-cause` 2a9cdc72)
+
+| Check | Result | Notes |
+|---|---|---|
+| `SET_MESH_POINTS` N=9 refused, N=4 and N=3 saved | ✅ | Klipper reported "3, 4 or 5" and the saved `mesh_points` followed (3 at the end) |
+| 5x5 `BED_MESH_CALIBRATE` | ✅ | Ran to "Mesh Bed Leveling Complete", saved to the default profile (user watched) |
+| Farthest smush point X156 Y186 is solid bed | ✅ | Toolhead parked there at Z10, user looked: solid |
+| Smush sweep at X136 to 156 with 3 agreeing readings | ❌ not run | Needs a 3x3 mesh (or print start) with PLA or nothing loaded |
+| Settings row "Bed mesh points" on the touchscreen | ❌ not run | |
+| Fault cause text on a real heater shutdown | ❌ not run | |

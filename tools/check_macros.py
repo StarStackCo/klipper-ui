@@ -16,9 +16,10 @@ import jinja2
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENV = jinja2.Environment("{%", "%}", "{", "}")          # same delimiters as Klipper
 # FORCE_MOVE and SET_STEPPER_ENABLE are allowed on the extruder only (walk-away load, hand-turning
-# the gear, D-116): never on X, Y or Z, where they would lose the position or drop the bed.
+# the gear, D-116), plus one exact unhomed Z lift (FORCE_MOVE STEPPER=stepper_z DISTANCE=10 VELOCITY=5,
+# filament change): never on X, Y or Z otherwise, where they would lose the position or drop the bed.
 FORBIDDEN = re.compile(r"^\s*(SET_HEATER_TEMPERATURE\s+.*TARGET=\s*[3-9]\d\d|"
-                       r"FORCE_MOVE(?!\s+STEPPER=extruder\s)|SET_KINEMATIC_POSITION|"
+                       r"FORCE_MOVE(?!\s+STEPPER=extruder\s|\s+STEPPER=stepper_z\s+DISTANCE=10\s+VELOCITY=5\s*$)|SET_KINEMATIC_POSITION|"
                        r"SET_STEPPER_ENABLE(?!\s+STEPPER=extruder\s)|SET_VELOCITY_LIMIT|M109|M190|"
                        r"TEMPERATURE_WAIT)", re.I | re.M)
 TRADITIONAL = re.compile(r"^[A-Z]\d+(\.\d+)?$")    # G28, M600, T0: Klipper's classic G-code

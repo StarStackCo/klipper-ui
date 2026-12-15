@@ -717,6 +717,6 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 | `SET_MESH_POINTS` N=9 refused, N=4 and N=3 saved | ✅ | Klipper reported "3, 4 or 5" and the saved `mesh_points` followed (3 at the end) |
 | 5x5 `BED_MESH_CALIBRATE` | ✅ | Ran to "Mesh Bed Leveling Complete", saved to the default profile (user watched) |
 | Farthest smush point X156 Y186 is solid bed | ✅ | Toolhead parked there at Z10, user looked: solid |
-| Smush sweep at X136 to 156 with 3 agreeing readings | ❌ not run | Needs a 3x3 mesh (or print start) with PLA or nothing loaded |
+| Smush sweep, 3x3 `BED_MESH_CALIBRATE` from idle (nozzle cooled to 160 first) | ✅ | Points X136, 141, 146 at Y186: Z -0.155, -0.166, -0.167. Three in agreement, stopped at 3 of 5, then the 3x3 mesh ran and saved. Idle path only: PRINT_START path not run. User watched |
 | Settings row "Bed mesh points" on the touchscreen | ❌ not run | |
 | Fault cause text on a real heater shutdown | ❌ not run | |

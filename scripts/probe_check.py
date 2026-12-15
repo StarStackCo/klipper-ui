@@ -28,7 +28,7 @@ LIFT = "F300"  # D-109: Z moves up at 5 mm/s, faster hits the frame resonance
 
 # same wording as the touchscreen's (fork ks_includes/ss_probe_check.py FIX); keep them matched
 FAIL_TEXT = [
-    "1. Ensure the nozzle is clean and the bed is clean.",
+    "1. Ensure the nozzle and bed are clean.",
     "2. Ensure the toolhead wire is tightly secured at both ends.",
 ]
 

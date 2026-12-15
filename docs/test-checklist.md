@@ -718,5 +718,6 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 | 5x5 `BED_MESH_CALIBRATE` | ✅ | Ran to "Mesh Bed Leveling Complete", saved to the default profile (user watched) |
 | Farthest smush point X156 Y186 is solid bed | ✅ | Toolhead parked there at Z10, user looked: solid |
 | Smush sweep, 3x3 `BED_MESH_CALIBRATE` from idle (nozzle cooled to 160 first) | ✅ | Points X136, 141, 146 at Y186: Z -0.155, -0.166, -0.167. Three in agreement, stopped at 3 of 5, then the 3x3 mesh ran and saved. Idle path only: PRINT_START path not run. User watched |
+| PRINT_START smush (20 mm PLA cube, 17 min, bed 60) | ✅ passed, but only on the last allowed point | Stages ran bed, nozzle, home, clean, cool to 160, mesh ("Pressing the nozzle clean"), final, printing. Smush Z: -0.037, -0.521, -0.010, -0.009, -0.011: the second point was 0.5 mm off, so 3 in agreement came at point 5 of 5. A slightly worse start would have failed the retry. Print itself still running when logged |
 | Settings row "Bed mesh points" on the touchscreen | ❌ not run | |
 | Fault cause text on a real heater shutdown | ❌ not run | |

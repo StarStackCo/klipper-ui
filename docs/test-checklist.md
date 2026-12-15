@@ -710,7 +710,7 @@ Part 2: production fans back, standard config (2026-12-10)
 
 Reading so far: the gappy first layer in Run 31 went away when the stiff old X axis was replaced by the prototype's. The old axis's bind is explained (the thicker pulley, user), which fits the first layer, but no print was run after the pulley fix. One print on one axis, so not a repeat; the first-layer speed, pressure advance and extruder grip suspects are not ruled out for good. The smiley now also prints well with the production fans on the standard config, so the fix holds on the shipping setup; the Benchy and its first layer are good too (user).
 
-## Run NEW mesh-points-smush: mesh points, nozzle smush, fault cause on the new S1, 2026-12-14 (new S1 192.168.0.124 on b0e529e code; fork `mesh-points-fault-cause` 2a9cdc72)
+## Run 33: mesh points, nozzle smush, fault cause on the new S1, 2026-12-14 (new S1 192.168.0.124 on b0e529e code; fork `mesh-points-fault-cause` 2a9cdc72)
 
 | Check | Result | Notes |
 |---|---|---|

@@ -4,7 +4,7 @@ Runs ON THE PI: scripts/pi.sh 'python3 -' < scripts/probe_check.py
 Self-test of the pass/fail logic (any PC): python scripts/probe_check.py --selftest
 Touchscreen (KlipperScreen fork, ss_probe_check): --json, no prompt, last line is
 {"ok": bool, "reason": str} and the screen shows its own page and fix steps (same wording).
-Parts: --part1 is the full home and the homes from Z 10 and 40; --part2 is the home from near the
+Parts: --part1 is the full home, a baseline home at the check spot (X of _HOME_SPOT, Y CHECK_Y) and the homes from Z 10 and 40; --part2 is the home from near the
 top, run only after the user said the first touch reached the bed (D-141 review: if the first
 home fired in mid-air and the next ones fired at the same height, the top lift would hit the top).
 With neither, both run back to back: only with someone watching the first touch, hand near STOP.
@@ -146,7 +146,7 @@ def main():
     top = [int(cfg["position_max"]) - TOP_MARGIN]
     if part == "2" and "z" not in status("toolhead", "homed_axes"):
         err = "Z isn't homed: run part 1 first"
-    else:  # part 2 keeps part 1's zero: no full home, only back to the homing spot
+    else:  # part 2 keeps part 1's zero: no full home, only back to the check spot
         # X of this printer's homing spot (printer.cfg _HOME_SPOT, D-174), Y CHECK_Y. The bed is
         # not flat (a saved mesh: center 0.2 to 0.3 mm off the edges, limit 0.1), so the baseline
         # home is repeated here: the shift check compares homes at the same place

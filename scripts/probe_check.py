@@ -4,13 +4,13 @@ Runs ON THE PI: scripts/pi.sh 'python3 -' < scripts/probe_check.py
 Self-test of the pass/fail logic (any PC): python scripts/probe_check.py --selftest
 Touchscreen (KlipperScreen fork, ss_probe_check): --json, no prompt, last line is
 {"ok": bool, "reason": str} and the screen shows its own page and fix steps (same wording).
-Parts: --part1 is the full home and the homes from Z 10 and 40; --part2 is the home from near the
+Parts: --part1 is the full home, a baseline home at the check spot (X of _HOME_SPOT, Y CHECK_Y) and the homes from Z 10 and 40; --part2 is the home from near the
 top, run only after the user said the first touch reached the bed (D-141 review: if the first
 home fired in mid-air and the next ones fired at the same height, the top lift would hit the top).
 With neither, both run back to back: only with someone watching the first touch, hand near STOP.
 
-Nozzle at a steady clean_temp (_PROBE_HOT), a full home, then at the homing point X45 Y185 Z homes
-from Z 10, 40 and TOP_MARGIN below position_max (user: long descents caused misses and mid-air
+Nozzle at a steady clean_temp (_PROBE_HOT), a full home, then at the check spot (_HOME_SPOT's X, Y CHECK_Y) Z homes once more as the baseline and
+then from Z 10, 40 and TOP_MARGIN below position_max (user: long descents caused misses and mid-air
 triggers, D-134, D-140). Each home must travel as far down as the motor steps say the head went up,
 so its zero lands within LIMIT_MM of the one before: a mid-air trigger stops short. The steps keep
 the lifts small until the first home is confirmed (Run 24: lifts from false, mid-air zeros drove
@@ -24,15 +24,13 @@ API = "http://localhost:7125"
 STEPS = [10, 40]  # checked homes before the top one; each lift starts from a home already checked
 TOP_MARGIN = 15  # top home from 15 below position_max (165 → Z 150, + the override's 3 mm lift)
 LIMIT_MM = 0.1  # Run 23: good homes at 5 mm/s 0.000 to 0.025 apart; bad ones 0.3 to 1.1 or a miss
+CHECK_Y = 90  # the checks run mid-bed, not at _HOME_SPOT's back edge (user 2026-12-15)
 LIFT = "F300"  # D-109: Z moves up at 5 mm/s, faster hits the frame resonance
 
 # same wording as the touchscreen's (fork ks_includes/ss_probe_check.py FIX); keep them matched
 FAIL_TEXT = [
-    "1. Turn the printer off and unplug it.",
-    "2. Check the heatsink and nozzle screws are tight and no plastic is on the nozzle.",
-    "3. Check the toolhead cable has slack with the head at the front left and Z down.",
-    "4. Check nothing is stuck to the bed at the back left.",
-    "5. Plug it in, turn it on and run the self-check again.",
+    "1. Ensure the nozzle and bed are clean.",
+    "2. Ensure the toolhead wire is tightly secured at both ends.",
 ]
 
 
@@ -148,8 +146,14 @@ def main():
     top = [int(cfg["position_max"]) - TOP_MARGIN]
     if part == "2" and "z" not in status("toolhead", "homed_axes"):
         err = "Z isn't homed: run part 1 first"
-    else:  # part 2 keeps part 1's zero: no full home, only back to the homing spot
-        err = gcode("_PROBE_HOT\n" + ("" if part == "2" else "G28\n") + "G90\nG0 X45 Y185 F6000")
+    else:  # part 2 keeps part 1's zero: no full home, only back to the check spot
+        # X of this printer's homing spot (printer.cfg _HOME_SPOT, D-174), Y CHECK_Y. The bed is
+        # not flat (a saved mesh: center 0.2 to 0.3 mm off the edges, limit 0.1), so the baseline
+        # home is repeated here: the shift check compares homes at the same place
+        spot = get("/printer/objects/query?gcode_macro%20_HOME_SPOT")["status"].get("gcode_macro _HOME_SPOT") or {}
+        first = part != "2"
+        err = gcode("_PROBE_HOT\n" + ("G28\n" if first else "") + "G90\nG0 X%s Y%s F6000" % (
+            spot.get("x", 45), CHECK_Y) + ("\nG28 Z" if first else ""))
     results = [(0, 0.0, 0.0, ("first home: " if part != "2" else "") + err)] if err else []
     try:
         check_heights(results, spm, err, {"1": STEPS, "2": top}.get(part, STEPS + top))

@@ -12,7 +12,8 @@
         "1"
     ],
     "compatible_printers": [
-        "StarStack S1"
+        "StarStack S1",
+        "StarStack S1 Prototype"
     ],
     "compatible_printers_condition": "",
     "complete_print_exhaust_fan_speed": [

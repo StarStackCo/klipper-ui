@@ -5,23 +5,30 @@ Orca's own export keeps user presets as differences from a parent preset ("inher
 only works on a PC that has the same parents. This tool makes every preset complete on its own
 (inherits = "") and packs them into an importable bundle.
 
+One exception, inside the repo: a preset whose "inherits" names another repo preset of the same kind
+is stored as only its differences ("StarStack S1 Prototype": the old prototypes' smaller build volume).
+pack, cli and install merge it onto its parent, so it keeps every change made to the parent.
+
   python tools/orca_profile.py build BUNDLE.orca_printer SLICED.gcode
       Unpack an Orca preset bundle and fill in every inherited setting: the printer and the
       filament/process the G-code was sliced with take the exact values from the G-code's
       CONFIG_BLOCK; other filaments take their parent from Orca's system profiles on this PC.
   python tools/orca_profile.py pack
-      Write config/s1/orca/StarStack-S1.orca_printer (File > Import > Import Preset Bundle).
-  python tools/orca_profile.py cli DIR [process] [filament] [plate]
+      Write config/s1/orca/StarStack-S1.orca_printer (File > Import > Import Preset Bundle), the
+      customers' bundle: without presets stored as differences (the in-house prototype one).
+  python tools/orca_profile.py cli DIR [process] [filament] [plate] [printer]
       Write machine/process/filament JSON with "type" for orca-slicer --load-settings into DIR.
+      printer: "StarStack S1" (default, 180 mm cube) or "StarStack S1 Prototype".
   python tools/orca_profile.py check SLICED.gcode
       Before uploading: the file must start through PRINT_START (checks, soak, clean, mesh,
-      layer-shift logging) and be sliced for the StarStack S1. Exit code 1 if not.
+      layer-shift logging) and be sliced with a repo printer preset. Exit code 1 if not.
   python tools/orca_profile.py install
       Repo → this PC's Orca (orca-install.bat). Orca must be closed. Backs up Orca's user folder
       first, then writes every repo preset; presets that are not in the repo are left alone.
   python tools/orca_profile.py export [NAME ...]
       This PC's Orca → repo (orca-export.bat). Exports the presets the repo already has, plus any
-      NAME given (a new preset), made self-contained. Check `git diff` before committing.
+      NAME given (a new preset), made self-contained. Presets stored as differences are skipped:
+      edit their parent, or their few values in the repo file. Check `git diff` before committing.
 """
 
 import datetime
@@ -150,8 +157,8 @@ def build(bundle, gcode):
         for key in ("instantiation", "setting_id", "base_id"):  # ties to Orca's system presets
             full.pop(key, None)
         full.update({"name": data["name"], "inherits": "", "from": "User"})
-        if folder != "printer":  # offered for this printer only (was tied to the old parent preset)
-            full.update({"compatible_printers": ["StarStack S1"], "compatible_printers_condition": ""})
+        if folder != "printer":  # offered for these printers only (was tied to the old parent preset)
+            full.update({"compatible_printers": printers() or ["StarStack S1"], "compatible_printers_condition": ""})
         full.pop("type", None)
         path = os.path.join(OUT, folder, data["name"] + ".json")
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -168,9 +175,39 @@ def presets():
             yield folder, path
 
 
+def load(folder, name, depth=0):
+    """A repo preset, merged onto its parent when it is stored as differences from another repo preset."""
+    data = json.load(open(os.path.join(OUT, folder, name + ".json"), encoding="utf-8"))
+    parent = data.get("inherits") or ""
+    if not parent:
+        return data
+    if depth > 5 or not os.path.exists(os.path.join(OUT, folder, parent + ".json")):
+        raise SystemExit(f"{folder}/{name}: parent {parent!r} is not a repo preset")
+    full = load(folder, parent, depth + 1)
+    full.update(data)
+    full.update({"name": name, "inherits": ""})
+    return dict(sorted(full.items()))
+
+
+def derived(folder, name):
+    data = json.load(open(os.path.join(OUT, folder, name + ".json"), encoding="utf-8"))
+    return bool(data.get("inherits"))
+
+
+def printers():
+    """Every repo printer preset: processes and filaments are offered for all of them."""
+    return [os.path.splitext(os.path.basename(p))[0] for f, p in presets() if f == "printer"]
+
+
+def stem(path):
+    return os.path.splitext(os.path.basename(path))[0]
+
+
 def pack():
     target = os.path.join(OUT, "StarStack-S1.orca_printer")
-    files = list(presets())
+    # the bundle is what customers import: only the standard's presets. Presets stored as differences (the
+    # in-house StarStack S1 Prototype) reach in-house PCs through install (review 2026-12-05)
+    files = [(f, p) for f, p in presets() if not derived(f, stem(p))]
     structure = {
         "bundle_id": "StarStack S1",
         "bundle_type": "printer config bundle",
@@ -183,17 +220,18 @@ def pack():
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
         for folder, path in files:
             info = zipfile.ZipInfo(f"{folder}/{os.path.basename(path)}", (2026, 1, 1, 0, 0, 0))
-            z.writestr(info, open(path, encoding="utf-8").read(), zipfile.ZIP_DEFLATED)
+            z.writestr(info, json.dumps(load(folder, stem(path)), indent=4, ensure_ascii=False),
+                       zipfile.ZIP_DEFLATED)
         z.writestr(zipfile.ZipInfo("bundle_structure.json", (2026, 1, 1, 0, 0, 0)), json.dumps(structure))
     print(f"wrote {os.path.relpath(target, ROOT)} ({len(files)} presets)")
 
 
-def cli(dest, process="0.25mm Draft", filament="Hatchbox PETG", plate="High Temp Plate"):
+def cli(dest, process="0.25mm Draft", filament="Hatchbox PETG", plate="High Temp Plate", printer="StarStack S1"):
     os.makedirs(dest, exist_ok=True)
-    for folder, name, fn in (("printer", "StarStack S1", "machine.json"),
+    for folder, name, fn in (("printer", printer, "machine.json"),
                              ("process", process, "process.json"),
                              ("filament", filament, "filament.json")):
-        data = json.load(open(os.path.join(OUT, folder, name + ".json"), encoding="utf-8"))
+        data = load(folder, name)
         data["type"] = KINDS[folder]
         if folder == "printer":
             # orca-slicer --load-settings only accepts a process whose compatible_printers names the
@@ -202,7 +240,7 @@ def cli(dest, process="0.25mm Draft", filament="Hatchbox PETG", plate="High Temp
         if folder == "process":
             data["curr_bed_type"] = plate  # chosen on the plate in the GUI, not stored in a preset
         json.dump(data, open(os.path.join(dest, fn), "w", encoding="utf-8"), indent=1)
-    print(f"wrote machine/process/filament JSON for {process} + {filament} into {dest}")
+    print(f"wrote machine/process/filament JSON for {printer}, {process} + {filament} into {dest}")
 
 
 USER = os.path.join(os.environ.get("APPDATA", ""), "OrcaSlicer", "user", "default")
@@ -236,9 +274,9 @@ def install():
     print(f"backup: {backup}")
     now = int(time.time())
     for folder, path in presets():
-        name = os.path.splitext(os.path.basename(path))[0]
+        name = stem(path)
         base, child = gui_files(folder, name)
-        data = json.load(open(path, encoding="utf-8"))
+        data = load(folder, name)
         for key in LOCAL_KEYS:
             data.pop(key, None)
         local = {}
@@ -258,7 +296,7 @@ def install():
         with open(base[:-5] + ".info", "w", encoding="utf-8", newline="\n") as f:
             f.write(f"sync_info = \nuser_id = \nsetting_id = \nbase_id = \nupdated_time = {now}\n")
         print(f"{folder:9} {name}" + (f" (kept this PC's {', '.join(sorted(local))})" if local else ""))
-    print("Done. Open Orca and pick printer 'StarStack S1'.")
+    print("Done. Open Orca and pick printer 'StarStack S1' (old prototypes: 'StarStack S1 Prototype').")
 
 
 def export(extra=()):
@@ -280,6 +318,9 @@ def export(extra=()):
                          "Run install first; nothing was exported.")
     idx = None
     for folder, name in sorted(names):
+        if os.path.exists(os.path.join(OUT, folder, name + ".json")) and derived(folder, name):
+            print(f"{folder:9} {name}: stored as differences from its parent, skipped")
+            continue
         src = next((p for p in gui_files(folder, name) if os.path.exists(p)), None)
         if not src:
             print(f"{folder:9} {name}: not in this PC's Orca, repo copy kept")
@@ -296,7 +337,7 @@ def export(extra=()):
             full.pop(key, None)
         full.update({"name": name, "inherits": "", "from": "User"})
         if folder != "printer":
-            full.update({"compatible_printers": ["StarStack S1"], "compatible_printers_condition": ""})
+            full.update({"compatible_printers": printers(), "compatible_printers_condition": ""})
         out = os.path.join(OUT, folder, name + ".json")
         old = json.load(open(out, encoding="utf-8")) if os.path.exists(out) else {}
         changed = sum(old.get(k) != full.get(k) for k in set(old) | set(full))
@@ -323,8 +364,8 @@ def check(gcode):
         for param in ("MATERIAL=", "NOZZLE=", "PRINTER="):
             if param not in start:
                 problems.append(f"PRINT_START has no {param} (old start G-code)")
-    if printer != "StarStack S1":
-        problems.append(f"printer preset is {printer!r}, not 'StarStack S1'")
+    if printer not in printers():
+        problems.append(f"printer preset is {printer!r}, not one of {printers()}")
     print(start or "(no PRINT_START)")
     print(f"printer {printer!r}, process {block.get('print_settings_id', '')}, "
           f"filament {block.get('filament_settings_id', '')}")

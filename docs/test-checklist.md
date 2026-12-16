@@ -725,3 +725,16 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 | Same hot test again on the merged build `3ba3a50` (smush wait now only when the target is 200 C or lower), 2026-12-15 | ✅ | 240 C start, target set to 160, tip held at Z3 at X131 Y182 until under 200 C, then Z0 to 160 C; smush Z 0.211, 0.287, 0.290, 0.288: three in agreement at point 4; mesh completed; target restored to 240 then heater off. The log shows one 'Write g-code response' BlockingIOError at the restart, also seen at earlier restarts (console pipe, not a config error) |
 | Settings row "Bed mesh points" on the touchscreen (driven with `ks-tap.sh`, devtools on then off) | ✅ | Settings page 4 shows the row, the picker lists 3x3 (current), 4x4, 5x5. Tapping 4x4 saved `mesh_points` 4 and the row read 4x4; set back to 3x3 (saved 3). Cube from the Y182 run: user says it printed really well |
 | Fault cause text on a real heater shutdown | ❌ not run | |
+
+## Run NEW filament-lift-y90: filament Z lift and the probe check at Y90, 2026-12-15 (new S1 192.168.0.243 on klipper-ui `load-z-lift` ac2275a, touchscreen `setup-fixes` 32dc9a00)
+
+| Check | Result | Notes |
+|---|---|---|
+| `python tools/check_macros.py`, `check_ids.py`, `scripts/probe_check.py --selftest` | ✅ | macros OK, IDs OK, selftest ok |
+| Filament load with Z homed | ✅ | Head went from Z 90 to Z 100 as Load filament was tapped, before the nozzle heated |
+| Filament load with Z not homed (`FORCE_MOVE STEPPER=stepper_z DISTANCE=10 VELOCITY=5` in klippy.log) | ✅ | User: Z went the correct direction (up). A second load after the first reloaded macro lifted again (found, fixed: once until Z is homed) |
+| Probe check at X60 Y90 with the baseline home (setup self-check, new-printer mode, bed clear) | ✅ | Z 10: zero moved -0.022 mm, probe 0.006; Z 40 passed; Z 167: zero moved +0.001 mm, probe 0.000. Both parts PASS in about 95 s. Before the change a run had failed once (0.16 mm early from Z 10, retry passed; B-24 intermittent) |
+| Saved bed mesh read from the Pi (before the Y90 change) | ✅ | 3x3 profile `default`, rows at Y 20, 90, 160: 0.004 -0.027 0.029 / -0.184 -0.300 -0.161 / 0.078 -0.032 0.070 (date unknown, may predate D-134). The Y90 row sits 0.2 to 0.3 mm off the others |
+| Setup filament flow on the touchscreen (unload hot and cold, load cold, load hot) | ✅ | Pages and wording approved by the user on the screen |
+| Settings mode keeps Skip on time zone, self-check intro, filament; new-printer mode hides them | ✅ | Seen on the screen. Tap page and failure pages in Settings mode: not run |
+| Unhomed lift only once in a row (the second load after the fix) | not run | The fix was installed and the lift was seen once; a second unhomed load was not repeated. Also not run: the review's later tweaks (no blind lift after a homed one, G-code state restored) |

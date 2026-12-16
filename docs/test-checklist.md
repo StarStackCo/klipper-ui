@@ -726,7 +726,7 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 | Settings row "Bed mesh points" on the touchscreen (driven with `ks-tap.sh`, devtools on then off) | ✅ | Settings page 4 shows the row, the picker lists 3x3 (current), 4x4, 5x5. Tapping 4x4 saved `mesh_points` 4 and the row read 4x4; set back to 3x3 (saved 3). Cube from the Y182 run: user says it printed really well |
 | Fault cause text on a real heater shutdown | ❌ not run | |
 
-## Run NEW filament-lift-y90: filament Z lift and the probe check at Y90, 2026-12-15 (new S1 192.168.0.243 on klipper-ui `load-z-lift` ac2275a, touchscreen `setup-fixes` 32dc9a00)
+## Run 34: filament Z lift and the probe check at Y90, 2026-12-15 (new S1 192.168.0.243 on klipper-ui `load-z-lift` ac2275a, touchscreen `setup-fixes` 32dc9a00)
 
 | Check | Result | Notes |
 |---|---|---|

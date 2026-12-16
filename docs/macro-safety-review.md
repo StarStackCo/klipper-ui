@@ -29,6 +29,7 @@
 | `SET_FLOW`, `FLOW_ADJUST` | Flow ±1/±5 | M221 | Low | Clamped 40–120 % |
 | `PREHEAT[_PLA/_PETG/_TPU]` | Preheat | M104/M140 ≤ 240/80 (TPU bed 50, D-082) | Low | Blocked while printing. idle_timeout |
 | `COOL_DOWN` | Cool down | Heaters + fan off | Low | Blocked while printing |
+| `_Z_NEAR_BED` | `PRINT_START` before `G28 Z`, `scripts/probe_check.py` | With X, Y and Z homed and Z above 10: moves over the homing spot, then down to Z10 | Medium | Does nothing when a height is unknown; goes down only where homing goes to the bed anyway |
 | `_HOME_ONCE` (read by `[homing_override]`) | `scripts/probe_check.py` before `G28` | Moves the next Z home to another Y (the self-check: Y90, mid-bed), then clears itself | Medium | One-shot; X stays the homing spot's; a normal G28 and prints home at `_HOME_SPOT` |
 | `LOAD_FILAMENT` | Load | Heat + 110 mm extrude (50 + 60 purge); when idle, first lifts Z by 10 mm via `_SS_FIL_LIFT`: Z homed, capped at Z max, 10 mm/s, G-code state restored; Z not homed, `FORCE_MOVE` 10 mm at 5 mm/s with no top check, once until Z is homed again (risk: near the top it can stall the Z motor; the once-only flag limits it) | Medium | Temperature gate, state gate, timeout |
 | `PURGE_MORE` | Purge more | 60 mm extrude | Low | `can_extrude`, state gate |

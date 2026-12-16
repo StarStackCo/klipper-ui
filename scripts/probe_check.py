@@ -18,7 +18,7 @@ import json, re, sys, time, urllib.error, urllib.parse, urllib.request
 API = "http://localhost:7125"
 CHECK_Y = 90  # mid-bed, not _HOME_SPOT's back edge (user 2026-12-15)
 LIMIT_MM = 0.1  # Run 23: good homes 0.000 to 0.025 apart; bad ones 0.3 to 1.1 or a miss
-HOME = "SET_GCODE_VARIABLE MACRO=_HOME_ONCE VARIABLE=y VALUE=%d\nG28" % CHECK_Y
+HOME = "SET_GCODE_VARIABLE MACRO=_HOME_ONCE VARIABLE=y VALUE=%d\n_Z_NEAR_BED\nG28" % CHECK_Y
 
 # same wording as the touchscreen's (fork ks_includes/ss_probe_check.py FIX); keep them matched
 FAIL_TEXT = [

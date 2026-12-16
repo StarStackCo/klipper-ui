@@ -116,6 +116,7 @@ e.g. `PI_HOST=biqu@192.168.0.124` (the scripts have no default printer, because 
 | Script | What |
 |---|---|
 | `scripts/pi-install.sh [--branch dev] [--dry-run]` | Update `~/klipper-ui` on the Pi and run the installer |
+| `scripts/unit-id.sh [--set S1-NNNNN]` | On the Pi (`pi.sh` runs it): prints a unit's serial (`/var/lib/starstack/serial`), SoC and board IDs, MACs, hostname and versions for the unit register; `--set` writes the serial once and refuses to change it (D-199) |
 | `scripts/status.sh` | Read-only: Klipper and print state, temperatures, repo branches, klippy errors since the last start |
 | `scripts/deploy-cfg.sh D-NNN [--cfg [file]] [--install [--branch dev]] [--dry-run]` | Deploy printer.cfg (only `config/<type>/` onto a Pi of that printer type; keeps the Pi's SAVE_CONFIG block, a new Pi keeps the repo's; backup `printer.cfg.pre-dnnn`) and/or run the installer, refusing during a print; then checks Klipper is ready and prints the deploy log row |
 | `python tools/check_ids.py [--next D]` | Duplicate D/Q/B numbers fail CI; `--next D` gives the next free one |

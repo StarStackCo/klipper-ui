@@ -738,3 +738,18 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 | Setup filament flow on the touchscreen (unload hot and cold, load cold, load hot) | ✅ | Pages and wording approved by the user on the screen |
 | Settings mode keeps Skip on time zone, self-check intro, filament; new-printer mode hides them | ✅ | Seen on the screen. Tap page and failure pages in Settings mode: not run |
 | Unhomed lift only once in a row (the second load after the fix) | not run | The fix was installed and the lift was seen once; a second unhomed load was not repeated. Also not run: the review's later tweaks (no blind lift after a homed one, G-code state restored) |
+## Run 35: commissioning S1-10001: motors, homing, heaters, fans, mesh, first layer, 2026-12-15 (new S1 192.168.0.243 on klipper-ui b0607ef, touchscreen bfae3528)
+
+| Check | Result | Notes |
+|---|---|---|
+| Idle state, endstops, temps, log | ✅ | ready, standby, X Y Z endstops open, nozzle 26.7 and bed 28.1 C, only the old `BlockingIOError` in the log |
+| Live `printer.cfg` vs `origin/dev` | ✅ | Only the saved mesh differs (my first diff against a stale local `dev` also showed Y182 vs Y186) |
+| `STEPPER_BUZZ` X and E | ✅ | User watched: both good |
+| Homing X, Y, then Z with the probe (nozzle 150 C) | ✅ | X193.0, Y195.5, Z homed once each, parked X60 Y182 Z3; user: clean |
+| Heaters to 50 C for about 4 minutes | ✅ | Nozzle 49.8 to 50.4, bed 50.5 to 51.0, hotend fan 1.00, no heater errors |
+| Part fan 40, 50, 70, 100 percent | ✅ | Klipper reported 0.40, 0.50, 0.70, 1.00; user: sounded fine. No tach wire, so rpm is None |
+| 3x3 `BED_MESH_CALIBRATE` | ✅ | Range 0.398 mm, front middle row low; not saved |
+| Benchy Overture PLA, 0.20mm Balanced, 1 h 5 min | ❌ not finished | First layer good (user); cancelled by the user at about 3 percent to test the setup |
+| SoC ID, board ID, serial file (`scripts/unit-id.sh`) | ✅ | Serial S1-10001 written; SoC ID from `/proc/device-tree/serial-number` |
+| First power-up setup, Wi-Fi join, printer name | not run | Files moved to `gcodes_backup_2026-12-15`, history and totals cleared, screen settings reset, Wi-Fi profile removed; user is running it |
+| SSH turned off | not run | After the setup test |

@@ -10,7 +10,9 @@ One full home with Z at the homing spot's X and Y CHECK_Y (mid-bed), through the
 
 --repeat N (bench, someone watching, hand near STOP): the same home N times. After each one the
 Z motor's step count is read at the same Klipper height, so the trigger height is compared with
-the first run's; stops at a Klipper error or a difference over LIMIT_MM. Never runs while printing."""
+the first run's; stops at a Klipper error or a difference over LIMIT_MM. --lift Z first raises the
+head to Z before each home (when Z is homed), so each round travels there and back.
+Never runs while printing."""
 import json, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 API = "http://localhost:7125"
@@ -95,7 +97,7 @@ def prompt_fail(reason):
     gcode("\n".join('RESPOND TYPE=command MSG="%s"' % l for l in lines))
 
 
-def run(times):
+def run(times, lift=None):
     """Home `times` times. Returns (ok, reason)."""
     spm = first = None
     worst = 0.0
@@ -103,7 +105,8 @@ def run(times):
         cfg = status("configfile", "settings")["stepper_z"]
         spm = cfg["microsteps"] * cfg.get("full_steps_per_rotation", 200) / cfg["rotation_distance"]
     for i in range(1, times + 1):
-        err = gcode(HOME)
+        up = lift is not None and "z" in status("toolhead", "homed_axes")
+        err = gcode("G0 Z%d F300\n" % lift + HOME if up else HOME)  # D-109: Z up at 5 mm/s
         if err:
             return False, "Run %d of %d: %s" % (i, times, err)
         if times > 1:
@@ -127,9 +130,10 @@ def main():
             print(json.dumps({"ok": False, "reason": reason}), flush=True)
         sys.exit(reason)
     times = int(sys.argv[sys.argv.index("--repeat") + 1]) if "--repeat" in sys.argv else 1
+    lift = int(sys.argv[sys.argv.index("--lift") + 1]) if "--lift" in sys.argv else None
     t0 = time.time()
     try:
-        ok, reason = run(times)
+        ok, reason = run(times, lift)
     except Exception as e:  # GET_POSITION or the store failed: a failed check, still cleaned up
         ok, reason = False, "stopped: %s" % e
     if ok:

@@ -11,7 +11,8 @@ One full home with Z at the homing spot's X and Y CHECK_Y (mid-bed), through the
 --repeat N (bench, someone watching, hand near STOP): the same home N times. After each one the
 Z motor's step count is read at the same Klipper height, so the trigger height is compared with
 the first run's; stops at a Klipper error or a difference over LIMIT_MM. --lift Z first raises the
-head to Z before each home (when Z is homed), so each round travels there and back.
+head to Z before each home (when Z is homed), so each round travels there and back. --long skips
+_Z_NEAR_BED, so the probe works over the whole way down (bench: does the PZ still fire early?).
 Never runs while printing."""
 import json, re, sys, time, urllib.error, urllib.parse, urllib.request
 
@@ -97,7 +98,7 @@ def prompt_fail(reason):
     gcode("\n".join('RESPOND TYPE=command MSG="%s"' % l for l in lines))
 
 
-def run(times, lift=None):
+def run(times, lift=None, long=False):
     """Home `times` times. Returns (ok, reason)."""
     spm = first = None
     worst = 0.0
@@ -106,7 +107,8 @@ def run(times, lift=None):
         spm = cfg["microsteps"] * cfg.get("full_steps_per_rotation", 200) / cfg["rotation_distance"]
     for i in range(1, times + 1):
         up = lift is not None and "z" in status("toolhead", "homed_axes")
-        err = gcode("G0 Z%d F300\n" % lift + HOME if up else HOME)  # D-109: Z up at 5 mm/s
+        home = HOME.replace("_Z_NEAR_BED\n", "") if long else HOME
+        err = gcode("G0 Z%d F300\n" % lift + home if up else home)  # D-109: Z up at 5 mm/s
         if err:
             return False, "Run %d of %d: %s" % (i, times, err)
         if times > 1:
@@ -133,7 +135,7 @@ def main():
     lift = int(sys.argv[sys.argv.index("--lift") + 1]) if "--lift" in sys.argv else None
     t0 = time.time()
     try:
-        ok, reason = run(times, lift)
+        ok, reason = run(times, lift, "--long" in sys.argv)
     except Exception as e:  # GET_POSITION or the store failed: a failed check, still cleaned up
         ok, reason = False, "stopped: %s" % e
     if ok:

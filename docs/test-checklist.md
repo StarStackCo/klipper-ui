@@ -753,3 +753,15 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 | SoC ID, board ID, serial file (`scripts/unit-id.sh`) | ✅ | Serial S1-10001 written; SoC ID from `/proc/device-tree/serial-number` |
 | First power-up setup, Wi-Fi join, printer name | not run | Files moved to `gcodes_backup_2026-12-15`, history and totals cleared, screen settings reset, Wi-Fi profile removed; user is running it |
 | SSH turned off | not run | After the setup test |
+
+## Run 36: one-touch self-check homing, repeat homing, 2026-12-16 (new S1 192.168.0.243, klipper-ui `single-home`, touchscreen `single-home` a62b8a0b)
+
+| Check | Result | Notes |
+|---|---|---|
+| Setup self-check homing: one home at X60 Y90, then "Did the nozzle touch the bed?" | ✅ | User: "i liked it" |
+| `probe_check.py --repeat 20`, head at Z10 between homes | ✅ | 20 of 20, at most 0.003 mm from the first |
+| `--repeat 20 --lift 90` (probing all the way down) | ❌ | Run 5: "No trigger on stepper_z". User: stopped above the bed. Its first descent took about 15 s, the good ones about 19 s: the PZ fired about 2 cm up (estimate, B-24) |
+| `--repeat --lift 90` with `_Z_NEAR_BED` (D-201) | ✅ | 2 rounds, then 3 of 3 at most 0.001 mm apart (the set was cut short by the user) |
+| `--repeat 10 --lift 90 --long`, after the user's toolhead wire change | ❌ | Run 5 again, same error and timing. Run 2 was 0.028 mm off, within 0.1. The wire change did not fix it |
+| Settings > Advanced > Probe check dialog; `_Z_NEAR_BED` inside `PRINT_START` | not run | The 0.8.1 test print covers `PRINT_START` |
+

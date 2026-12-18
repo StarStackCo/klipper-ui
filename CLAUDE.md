@@ -38,8 +38,10 @@ changing anything there, read `../KlipperScreen-starstack/CLAUDE.md` first; its 
 - Inside a branch, new log entries use `D-NEW`, `Q-NEW`, `B-NEW` and `Run NEW` with a short topic. The real
   number is given when the branch merges into `dev`, one branch at a time (`python tools/check_ids.py --next D`).
 - Before a branch merges into `dev` (D-136), run the `branch-review` skill and show the user the count.
-- One session at a time talks to the Pi (`pi.sh`, deploys, restarts). Before using it, ask the user whether
-  another session is.
+- One session at a time talks to a given printer's Pi (`pi.sh`, deploys, restarts). Before using it, ask the user
+  whether another session is using that Pi, and name it by hostname: `starstack-s1` or `starstack-s1-<something>`
+  (`starstack-s1-prototype` for the prototype). Every printer in the house has its own hostname, so any work on one
+  printer names it, and asks which one when the request doesn't say.
 
 ## Recording work
 - A decision is a `D-NNN` row at the top of the Decisions table in DECISIONS.md, same columns; questions are

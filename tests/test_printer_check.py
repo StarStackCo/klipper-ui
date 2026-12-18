@@ -53,6 +53,6 @@ def test_no_answer_or_no_hostname_fails(tmp_path):
     assert run(tmp_path, "starstack-s1", '{"result": {"state": "ready"}}')[0] == 1
 
 
-@pytest.mark.parametrize("name", ["192.168.0.124", "1.2.3.4; id", "printer", "starstack-s1_x", ""])
+@pytest.mark.parametrize("name", ["192.168.0.124", "1.2.3.4; id", "printer", "starstack-s1_x", "", "starstack-s1\n; id"])
 def test_bad_arguments(tmp_path, name):
     assert run(tmp_path, name, info("starstack-s1"))[0] == 2

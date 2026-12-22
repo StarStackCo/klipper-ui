@@ -208,21 +208,13 @@ def pack():
     # the bundle is what customers import: only the standard's presets. Presets stored as differences (the
     # in-house StarStack S1 Prototype) reach in-house PCs through install (review 2026-12-05)
     files = [(f, p) for f, p in presets() if not derived(f, stem(p))]
-    structure = {
-        "bundle_id": "StarStack S1",
-        "bundle_type": "printer config bundle",
-        "printer_preset_name": "StarStack S1",
-        "printer_config": [f"printer/{os.path.basename(p)}" for f, p in files if f == "printer"],
-        "process_config": [f"process/{os.path.basename(p)}" for f, p in files if f == "process"],
-        "filament_config": [f"filament/{os.path.basename(p)}" for f, p in files if f == "filament"],
-        "version": "00.00.00.00",
-    }
+    # No bundle_structure.json: with it Orca renames the printer to _local/<id>/StarStack S1, which no
+    # compatible_printers entry matches, so every filament and process is hidden (D-204)
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
         for folder, path in files:
             info = zipfile.ZipInfo(f"{folder}/{os.path.basename(path)}", (2026, 1, 1, 0, 0, 0))
             z.writestr(info, json.dumps(load(folder, stem(path)), indent=4, ensure_ascii=False),
                        zipfile.ZIP_DEFLATED)
-        z.writestr(zipfile.ZipInfo("bundle_structure.json", (2026, 1, 1, 0, 0, 0)), json.dumps(structure))
     print(f"wrote {os.path.relpath(target, ROOT)} ({len(files)} presets)")
 
 

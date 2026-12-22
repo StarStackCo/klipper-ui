@@ -1,6 +1,6 @@
 ---
 name: print-job
-description: Slice a model for a StarStack S1 (the new production S1 or an old prototype) with OrcaSlicer, using the printer preset that matches that printer, check the G-code, upload it, queue it or start it. Use whenever a chat on this computer is asked to slice, print, send to the printer, queue or reprint something on an S1 (the new S1 or the old prototype; always by IP, addresses in the skill), even when the request is about another project (e.g. "print the Saber parts").
+description: Slice a model for a StarStack S1 (the new production S1 or an old prototype) with OrcaSlicer, using the printer preset that matches that printer, check the G-code, upload it, queue it or start it. Use whenever a chat on this computer is asked to slice, print, send to the printer, queue or reprint something on an S1 (the new S1, the old prototype or any starstack-s1-<name> printer; always by hostname, never an IP), even when the request is about another project (e.g. "print the Saber parts").
 ---
 
 # Printing on the StarStack S1
@@ -35,24 +35,37 @@ hand, and never use an `.orca_printer` from Downloads. Use the repo profile.** P
 - Show every command and its reply in chat (the `curl` calls below; `pi.sh` logs its own SSH).
 - Home network only; never handle passwords or keys.
 - **Slice for the printer it will run on.** If the user hasn't said which S1, or it isn't clear from
-  the chat, ask before slicing. Never guess, and never send a file sliced for one to the other.
+  the chat, ask before slicing. Never guess, and never send a file sliced for one printer to another.
+- **Name the printer by hostname in every question and report** (`starstack-s1`,
+  `starstack-s1-prototype`, `starstack-s1-<something>`). "The printer" or "the Pi" is not enough when
+  more than one is in the house.
+- **Before an upload, queue or start, ask whether another session is using that printer**, naming its
+  hostname, e.g. "Is another session using starstack-s1 (or starstack-s1-<something>)?". Wait for the answer.
 
 ## 0. Which printer
-| Printer | Address | Orca printer preset | Build volume |
+A printer is its network name, not its address. The user gives every printer in the house a different
+name: `starstack-s1`, `starstack-s1-prototype` or `starstack-s1-<something>` (the touchscreen name step,
+D-183). Set `PRINTER=<hostname>`, `HOST=$PRINTER.local` and `PRESET` (from the table; the check below prints it), and use them in every step below.
+
+| Hostname | Kind | Orca printer preset | Build volume |
 |---|---|---|---|
-| New S1, the production standard | 192.168.0.124 (starstack-s1.local) | `StarStack S1` | 180 x 180 x 180 mm |
-| Old prototype | 192.168.0.117 (starstack-s1-prototype.local) | `StarStack S1 Prototype` | 180 x 175 x 164 mm |
+| `starstack-s1-prototype`, or any name containing `prototype` | Old prototype | `StarStack S1 Prototype` | 180 x 175 x 164 mm |
+| `starstack-s1`, or any other `starstack-s1-<name>` | Production S1 | `StarStack S1` | 180 x 180 x 180 mm |
+
+Match the whole name: `starstack-s1` is the start of every other name, so it is only the printer named
+exactly that. If the user's words don't give one exact hostname ("the S1", "the printer") and more than one
+could be on the network, ask which. If the name is new to you, say what you assume (production or
+prototype) and confirm before slicing.
 
 `StarStack S1 Prototype` is stored in the repo as only its build volume on top of `StarStack S1`, so
-it gets every other change made to the main preset. Processes and filaments are shared. Set
-`PRINTER_IP` and `PRESET` from the table and use them in every step below. A file sliced with the
-wrong preset can run off the prototype's bed or stop short of the new S1's height.
+it gets every other change made to the main preset. Processes and filaments are shared. A file sliced with
+the wrong preset can run off the prototype's bed or stop short of the production S1's height.
 
-The router hands out the addresses, so they can change.
 Before slicing, and again before uploading or starting in a later chat, run
-`bash C:/Users/Sam/Documents/StarStack/klipper-ui/scripts/printer-check.sh "$PRINTER_IP" new` (or `prototype`).
-It passes only when the printer at that address reports the matching hostname. On anything else, stop and ask
-the user for the current address, and tell them this table needs fixing on a branch (D-133); don't edit it here.
+`bash C:/Users/Sam/Documents/StarStack/klipper-ui/scripts/printer-check.sh "$PRINTER"`.
+It passes only when `$HOST` answers and reports that same hostname, and it prints the preset to use. On
+anything else, stop and tell the user: the printer may be off, on another network, or its name may not
+resolve from this PC. Don't switch to an address you remember; ask the user.
 
 ## 1. Slice with the repo profile
 Orca: `C:\Program Files\OrcaSlicer\orca-slicer.exe`. Profile: `klipper-ui/config/s1/orca/`
@@ -117,8 +130,8 @@ Rename the file to something readable (`<name> <material>.gcode`, e.g. `Saber hi
 
 ## 3. Look at the printer
 ```bash
-curl -s "http://$PRINTER_IP:7125/printer/objects/query?print_stats=state,filename&save_variables"
-curl -s http://$PRINTER_IP:7125/server/job_queue/status
+curl -s "http://$HOST:7125/printer/objects/query?print_stats=state,filename&save_variables"
+curl -s http://$HOST:7125/server/job_queue/status
 ```
 - `print_stats.state`: `printing`/`paused` = busy; `complete`/`cancelled`/`standby` = free (but the
   plate may still hold the last print).
@@ -129,15 +142,15 @@ curl -s http://$PRINTER_IP:7125/server/job_queue/status
 ## 4. Upload, then queue or start
 Upload only (always safe):
 ```bash
-curl -s -F "file=@$W/out/Saber hilt PETG.gcode" http://$PRINTER_IP:7125/server/files/upload
+curl -s -F "file=@$W/out/Saber hilt PETG.gcode" http://$HOST:7125/server/files/upload
 ```
 The reply says `create_file` even when it replaced an existing file. To confirm a replacement,
 compare the size and time in `/server/files/list?root=gcodes`.
 - **Printer busy and the user wants it next:** add it to the queue. It never starts by itself; the
   touchscreen asks "Plate is clear, start" when the current print ends (D-111).
-  `curl -s -X POST "http://$PRINTER_IP:7125/server/job_queue/job?filenames=Saber%20hilt%20PETG.gcode"`
+  `curl -s -X POST "http://$HOST:7125/server/job_queue/job?filenames=Saber%20hilt%20PETG.gcode"`
 - **Printer free, the user said start, plate clear, right filament:**
-  `curl -s -X POST "http://$PRINTER_IP:7125/printer/print/start?filename=Saber%20hilt%20PETG.gcode"`
+  `curl -s -X POST "http://$HOST:7125/printer/print/start?filename=Saber%20hilt%20PETG.gcode"`
 - Don't use `print=true` on the upload: on a free printer it starts at once, without the
   questions above.
 
@@ -149,7 +162,7 @@ compare the size and time in `/server/files/list?root=gcodes`.
   another roll, keep it out of the queue and ask before starting it once the roll is changed.
 - **Take out anything no longer wanted.** A job left in the queue is offered at the end of the next
   print, and a tap starts it. `<id>` is the `job_id` from the status reply.
-  `curl -s -X DELETE "http://$PRINTER_IP:7125/server/job_queue/job?job_ids=<id>"`
+  `curl -s -X DELETE "http://$HOST:7125/server/job_queue/job?job_ids=<id>"`
 - **Starting a queued job from chat:** take it out of the queue first, then use `print/start`, so it
   can't run twice.
 - The queue lives in Moonraker's memory: a Moonraker restart or power cut empties it.

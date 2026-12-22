@@ -793,4 +793,4 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 |---|---|---|
 | "Test" in OrcaSlicer's printer connection window | ✅ | "Connection to OctoPrint is working correctly" |
 | Upload and Print from OrcaSlicer, Hatchbox PLA, 0.20mm Balanced, prototype preset | ✅ | Start-up ran through to the first layer in about 7 minutes with no prompts. Finished: 2 h 1 min of printing (estimate 1 h 57 min), 7.9 m of filament, no error |
-| Do the gears turn | not run | Waiting for the user. Planet to ring gap about 0.10 mm in the model, planet to sun about 0.25 mm |
+| Do the gears turn | ✅ with a design problem | User: turns fine, but too much slop; goes out of line and binds depending on speed and how it is held. Likely the design, not proven: no carrier holds the planets, and their tips have only 0.10 mm to the ring in the model. The printed gears were not measured. Details: `Documents\Claude\workshop-kb\facts\design-rules.md`, Gears |

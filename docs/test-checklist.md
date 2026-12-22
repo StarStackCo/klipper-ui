@@ -765,7 +765,7 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 | `--repeat 10 --lift 90 --long`, after the user's toolhead wire change | ❌ | Run 5 again, same error and timing. Run 2 was 0.028 mm off, within 0.1. The wire change did not fix it |
 | Settings > Advanced > Probe check dialog; `_Z_NEAR_BED` inside `PRINT_START` | not run | The 0.8.1 test print covers `PRINT_START` |
 
-## Run NEW (orca bundle): importing the customers' OrcaSlicer bundle, 2026-12-22 (PC only, portable OrcaSlicer 2.5.4 and 2.4.2 with empty settings folders)
+## Run 37: importing the customers' OrcaSlicer bundle, 2026-12-22 (PC only, portable OrcaSlicer 2.5.4 and 2.4.2 with empty settings folders)
 
 | Check | Result | Notes |
 |---|---|---|

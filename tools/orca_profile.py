@@ -209,7 +209,7 @@ def pack():
     # in-house StarStack S1 Prototype) reach in-house PCs through install (review 2026-12-05)
     files = [(f, p) for f, p in presets() if not derived(f, stem(p))]
     # No bundle_structure.json: with it Orca renames the printer to _local/<id>/StarStack S1, which no
-    # compatible_printers entry matches, so every filament and process is hidden (D-NEW orca bundle)
+    # compatible_printers entry matches, so every filament and process is hidden (D-204)
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
         for folder, path in files:
             info = zipfile.ZipInfo(f"{folder}/{os.path.basename(path)}", (2026, 1, 1, 0, 0, 0))

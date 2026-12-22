@@ -28,6 +28,8 @@ changing anything there, read `../KlipperScreen-starstack/CLAUDE.md` first; its 
   `scripts/ks-screenshot.sh` is the one script that runs `ssh` itself (a binary PNG can't go through `pi.sh`'s text log).
   Claude never handles passwords, keys or tokens; the user types sudo and Wi-Fi passwords (D-007, D-008).
 - Skills: `printer-config` (any config, macro or tuning change), `release` (dev to stable), `branch-review` (D-136, before a merge or release), `print-job` (slice, check, upload, queue or start a print; `~/.claude/skills/print-job/` on this PC is a junction to this folder, so every chat loads this one file; D-119).
+- To click through OrcaSlicer (imports, menus, screenshots, a new version), use the Claude VM, not the user's
+  OrcaSlicer: `Documents\Claude\workshop-kb\facts\pc-tooling.md`, "The Claude VM". No printer contact or prints from it.
 
 ## Parallel sessions (D-133)
 - A session that edits files runs in its own worktree on a branch from `dev`; only read-only sessions share

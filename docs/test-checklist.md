@@ -773,4 +773,24 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 | New bundle, 2.5.4 | ✅ | 8 filaments, 4 processes under User presets; connection window saves under "StarStack S1". Run on a test copy with the same contents |
 | New bundle, 2.4.2 | ✅ | 8 filaments, 4 processes under User presets |
 | New bundle imported over the old one, 2.4.2 | ✅ | Both printers listed; the one under User presets shows the 8 filaments |
-| Slice and print from an imported bundle | not run | |
+| Slice with the imported presets, 2.5.4 and 2.4.2 | ✅ | `orca_profile.py check` OK, `PRINTER="StarStack S1"` |
+| Print from an imported bundle | not run | |
+
+## Run NEW: live S1 bundle in a clean VM, and its default presets, 2026-12-22 (Hyper-V VM, Windows 11, OrcaSlicer 2.5.4 with software 3D; run and reported by the VM's own Claude session)
+
+| Check | Result | Notes |
+|---|---|---|
+| Download from the lesson's GitHub link and import | ✅ | SHA-256 starts `eba6300a40ba77f9`; "13 configs imported"; 8 filaments, 4 processes under User presets, still there after a restart |
+| Slide 16's words against the screen | ✅ | "User presets", "PLA" and "0.20mm Balanced" match |
+| Slice a 30 x 30 x 10 mm box, PLA, 0.20mm Balanced | ✅ | `PRINT_START BED=60 EXTRUDER=220 MATERIAL=PLA NOZZLE=0.4 PRINTER="StarStack S1"`; 50 layers. Not printed |
+| Defaults after picking StarStack S1, live bundle | ❌ | Generic PLA and 0.10mm Detail, not PLA and 0.20mm Balanced |
+| Same, with the corrected default names | ❌ | No difference, so the change was dropped (D-NEW, bundle defaults) |
+| 2.5.4 rewrites some preset fields on import | noted | `wall_direction` "auto" to "ccw", `enable_arc_fitting` "0" to "disabled", some fields left out. No effect seen on the one slice |
+
+## Run NEW: planetary gearbox sent from the OrcaSlicer window, 2026-12-22 (`starstack-s1-prototype`, portable OrcaSlicer 2.5.4)
+
+| Check | Result | Notes |
+|---|---|---|
+| "Test" in OrcaSlicer's printer connection window | ✅ | "Connection to OctoPrint is working correctly" |
+| Upload and Print from OrcaSlicer, Hatchbox PLA, 0.20mm Balanced, prototype preset | ✅ | Start-up ran through to the first layer in about 7 minutes with no prompts. Finished: 2 h 1 min of printing (estimate 1 h 57 min), 7.9 m of filament, no error |
+| Do the gears turn | not run | Waiting for the user. Planet to ring gap about 0.10 mm in the model, planet to sun about 0.25 mm |

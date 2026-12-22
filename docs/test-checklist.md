@@ -765,3 +765,13 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 | `--repeat 10 --lift 90 --long`, after the user's toolhead wire change | ❌ | Run 5 again, same error and timing. Run 2 was 0.028 mm off, within 0.1. The wire change did not fix it |
 | Settings > Advanced > Probe check dialog; `_Z_NEAR_BED` inside `PRINT_START` | not run | The 0.8.1 test print covers `PRINT_START` |
 
+
+## Run NEW: PLA max flow and pressure advance (PA), 2026-12-21 and 22 (S1 prototype on the Galileo 2, Hatchbox PLA, 220 C)
+
+| Check | Result | Notes |
+|---|---|---|
+| Baseline plate (Voron cube, Benchy), 0.20mm Balanced, PA 0.06, cap 12 | ✅ | User: looks great |
+| Baseline plate, 0.25mm Draft, PA 0.06, cap 12 | ⚠️ | User: gaps near corners, otherwise great |
+| Orca max flow test, 8 to 20 mm³/s, step 0.5 | ✅ | Extruder started skipping occasionally at about 21 mm high: about 18.5 mm³/s. Heater at 85 % power. One run, cap not changed |
+| PA pattern, 80 mm/s, 500 mm/s², 6.12 mm³/s | ✅ | PA 0.05 (user) |
+| PA pattern, 145 mm/s, 3000 mm/s², 13.5 mm³/s | ✅ | About 0.025 (read from a photo, user agreed). Blobs below 0.015, thinning before the corner from 0.035 up |

@@ -795,7 +795,7 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 
 | Check | Result | Notes |
 |---|---|---|
-| Download from the lesson's GitHub link and import | ✅ | SHA-256 starts `eba6300a40ba77f9`; "13 configs imported"; 8 filaments, 4 processes under User presets, still there after a restart |
+| Download from the lesson's GitHub link and import | ✅ | SHA-256 starts `eba6300a40ba77f9` (`main` at 13471bd); "13 configs imported"; 8 filaments, 4 processes under User presets, still there after a restart |
 | Slide 16's words against the screen | ✅ | "User presets", "PLA" and "0.20mm Balanced" match |
 | Slice a 30 x 30 x 10 mm box, PLA, 0.20mm Balanced | ✅ | `PRINT_START BED=60 EXTRUDER=220 MATERIAL=PLA NOZZLE=0.4 PRINTER="StarStack S1"`; 50 layers. Not printed |
 | Defaults after picking StarStack S1, live bundle | ❌ | Generic PLA and 0.10mm Detail, not PLA and 0.20mm Balanced |

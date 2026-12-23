@@ -765,8 +765,18 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 | `--repeat 10 --lift 90 --long`, after the user's toolhead wire change | ❌ | Run 5 again, same error and timing. Run 2 was 0.028 mm off, within 0.1. The wire change did not fix it |
 | Settings > Advanced > Probe check dialog; `_Z_NEAR_BED` inside `PRINT_START` | not run | The 0.8.1 test print covers `PRINT_START` |
 
+## Run 37: importing the customers' OrcaSlicer bundle, 2026-12-22 (PC only, portable OrcaSlicer 2.5.4 and 2.4.2 with empty settings folders)
 
-## Run NEW: PLA max flow and pressure advance (PA), 2026-12-21 and 22 (S1 prototype on the Galileo 2, Hatchbox PLA, 220 C)
+| Check | Result | Notes |
+|---|---|---|
+| Old bundle (live on `main`), 2.5.4 and 2.4.2 | ❌ | "13 configs imported", StarStack S1 under Bundle presets, but only Default Filament and Default Setting |
+| New bundle, 2.5.4 | ✅ | 8 filaments, 4 processes under User presets; connection window saves under "StarStack S1". Run on a test copy with the same contents |
+| New bundle, 2.4.2 | ✅ | 8 filaments, 4 processes under User presets |
+| New bundle imported over the old one, 2.4.2 | ✅ | Both printers listed; the one under User presets shows the 8 filaments |
+| Slice and print from an imported bundle | not run | |
+
+
+## Run 38: PLA max flow and pressure advance (PA), 2026-12-21 and 22 (S1 prototype on the Galileo 2, Hatchbox PLA, 220 C)
 
 | Check | Result | Notes |
 |---|---|---|

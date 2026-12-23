@@ -779,3 +779,4 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 | PA pattern, 145 mm/s, 500 mm/s², 11.1 mm³/s | ✅ | About 0.055, range 0.05 to 0.06 (read from a photo). Ridges from 0.065 |
 | Adaptive PA from the four points, fallback 0.05, both baselines sliced | ✅ | PA in the G-code varies: Draft 0.025 to 0.046, Balanced 0.031 to 0.05. Not printed yet |
 | Baseline plate, 0.25mm Draft, adaptive PA | ✅ | User: looks good apart from ringing, expected at draft settings |
+| Baseline plate, 0.20mm Balanced, adaptive PA | ✅ | User, near the end of the print: looks flawless |

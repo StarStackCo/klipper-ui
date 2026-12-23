@@ -774,3 +774,19 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 | New bundle, 2.4.2 | ✅ | 8 filaments, 4 processes under User presets |
 | New bundle imported over the old one, 2.4.2 | ✅ | Both printers listed; the one under User presets shows the 8 filaments |
 | Slice and print from an imported bundle | not run | |
+
+
+## Run 38: PLA max flow and pressure advance (PA), 2026-12-21 and 22 (S1 prototype on the Galileo 2, Hatchbox PLA, 220 C)
+
+| Check | Result | Notes |
+|---|---|---|
+| Baseline plate (Voron cube, Benchy), 0.20mm Balanced, PA 0.06, cap 12 | ✅ | User: looks great |
+| Baseline plate, 0.25mm Draft, PA 0.06, cap 12 | ⚠️ | User: gaps near corners, otherwise great |
+| Orca max flow test, 8 to 20 mm³/s, step 0.5 | ✅ | Extruder started skipping occasionally at about 21 mm high: about 18.5 mm³/s. Heater at 85 % power. One run, cap not changed |
+| PA pattern, 80 mm/s, 500 mm/s², 6.12 mm³/s | ✅ | PA 0.05 (user) |
+| PA pattern, 145 mm/s, 3000 mm/s², 13.5 mm³/s | ✅ | About 0.025 (read from a photo, user agreed). Blobs below 0.015, thinning before the corner from 0.035 up |
+| PA pattern, 80 mm/s, 3000 mm/s², 7.45 mm³/s | ✅ | About 0.04 (read from a photo) |
+| PA pattern, 145 mm/s, 500 mm/s², 11.1 mm³/s | ✅ | About 0.055, range 0.05 to 0.06 (read from a photo). Ridges from 0.065 |
+| Adaptive PA from the four points, fallback 0.05, both baselines sliced | ✅ | PA in the G-code varies: Draft 0.025 to 0.046, Balanced 0.031 to 0.05. Not printed yet |
+| Baseline plate, 0.25mm Draft, adaptive PA | ✅ | User: looks good apart from ringing, expected at draft settings |
+| Baseline plate, 0.20mm Balanced, adaptive PA | ✅ | User, near the end of the print: looks flawless |

@@ -2,6 +2,12 @@
     "activate_air_filtration": [
         "0"
     ],
+    "adaptive_pressure_advance": [
+        "1"
+    ],
+    "adaptive_pressure_advance_model": [
+        "0.05,6.12,500\n0.055,11.1,500\n0.04,7.45,3000\n0.025,13.5,3000"
+    ],
     "additional_cooling_fan_speed": [
         "70"
     ],
@@ -164,7 +170,7 @@
         "50%"
     ],
     "pressure_advance": [
-        "0.06"
+        "0.05"
     ],
     "reduce_fan_stop_start_freq": [
         "1"

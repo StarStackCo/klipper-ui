@@ -823,3 +823,4 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 |---|---|---|
 | Baseline plate (cube and Benchy), default and inner wall 4000, outer wall 1000 | ✅ | No layer shift. User compared the Benchy with the earlier 2500 / 500 print and kept the new settings |
 | Surface compared from photos (not measured) | ⚠️ | Possible faint ringing beside the bow hole and thin horizontal lines on the cabin; the old print was out of focus in the comparison photo, so not attributed |
+| Sliced estimates only, same plate, both at cap 16: 2500 / 500 against 4000 / 1000 | ⚠️ | 1h44 to 1h32. The earlier 2500 / 500 print used for the comparison was sliced at cap 12 |

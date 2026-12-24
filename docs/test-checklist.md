@@ -790,3 +790,9 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 | Adaptive PA from the four points, fallback 0.05, both baselines sliced | ✅ | PA in the G-code varies: Draft 0.025 to 0.046, Balanced 0.031 to 0.05. Not printed yet |
 | Baseline plate, 0.25mm Draft, adaptive PA | ✅ | User: looks good apart from ringing, expected at draft settings |
 | Baseline plate, 0.20mm Balanced, adaptive PA | ✅ | User, near the end of the print: looks flawless |
+
+## Run NEW: PLA flow cap 16 sustained print, 2026-12-24 (S1 prototype on the Galileo 2, Hatchbox PLA, 220 C)
+
+| Check | Result | Notes |
+|---|---|---|
+| 90 x 90 x 16 mm box, 0.25mm Draft, cap 16, adaptive PA (69% of extruding time at 15 mm³/s or more in the G-code) | ✅ | Completed, 58 min, 15.9 m of filament. User: looks clean, no clicking |

@@ -816,3 +816,11 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 |---|---|---|
 | 90 x 90 x 16 mm box, 0.25mm Draft, cap 16, adaptive PA (69% of extruding time at 15 mm³/s or more in the G-code) | ✅ | Completed, 58 min, 15.9 m of filament. User: looks clean, no clicking |
 | Sliced estimates only, 100 x 100 x 40 box, cap 12 to 16 (not printed) | ⚠️ | Draft 2h25 to 2h01, Balanced 2h29 to 2h12, Detail 3h59 to 3h54, Strength 7h20 to 7h29 (longer) |
+
+## Run 42: 0.20mm Balanced acceleration, 2026-12-24 (S1 prototype on the Galileo 2, Hatchbox PLA)
+
+| Check | Result | Notes |
+|---|---|---|
+| Baseline plate (cube and Benchy), default and inner wall 4000, outer wall 1000 | ✅ | No layer shift. User compared the Benchy with the earlier 2500 / 500 print and kept the new settings |
+| Surface compared from photos (not measured) | ⚠️ | Possible faint ringing beside the bow hole and thin horizontal lines on the cabin; the old print was out of focus in the comparison photo, so not attributed |
+| Sliced estimates only, same plate, both at cap 16: 2500 / 500 against 4000 / 1000 | ⚠️ | 1h44 to 1h32. The earlier 2500 / 500 print used for the comparison was sliced at cap 12 |

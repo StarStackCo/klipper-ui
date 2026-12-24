@@ -815,3 +815,4 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 | Check | Result | Notes |
 |---|---|---|
 | 90 x 90 x 16 mm box, 0.25mm Draft, cap 16, adaptive PA (69% of extruding time at 15 mm³/s or more in the G-code) | ✅ | Completed, 58 min, 15.9 m of filament. User: looks clean, no clicking |
+| Sliced estimates only, 100 x 100 x 40 box, cap 12 to 16 (not printed) | ⚠️ | Draft 2h25 to 2h01, Balanced 2h29 to 2h12, Detail 3h59 to 3h54, Strength 7h20 to 7h29 (longer) |

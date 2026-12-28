@@ -74,7 +74,8 @@ Orca: `C:\Program Files\OrcaSlicer\orca-slicer.exe`. Profile: `klipper-ui/config
 `95A TPU`).
 
 **Which process:** `0.20mm Balanced` by default. `0.20mm Strength` for parts that carry load,
-especially in PETG. Say which one you used. Any other process needs Sam's OK.
+especially in PETG. Say which one you used. `0.10mm Detail` and `0.25mm Draft` can be used
+when they suit the part: tell Sam why and wait for a yes.
 
 ```bash
 W="$TEMP/orcat/job1"   # short path: Orca fails on long Windows paths
@@ -104,7 +105,12 @@ reason, and wait for a yes. Then:
   miserable to remove. If one can't be avoided, show where it touches and how a tool or fingers
   reach it to get it out. A support that can't be reached means the design is wrong.
 - **Solid infill:** only where it is needed, as a **mesh modifier** over that area, not a setting on
-  the whole part.
+  the whole part. Draw the zone as a second body in the CAD script and put both in one 3MF, the zone
+  as `<part subtype="modifier_part">` in `Metadata/model_settings.config` with `sparse_infill_density`
+  100%, `sparse_infill_pattern` rectilinear and `infill_combination` 0 (Orca won't slice 100% with it
+  on). Slice the 3MF in place of the STLs. The command line refuses a project whose `post_process` is
+  `[""]`: set it to `[]` in `Metadata/project_settings.config`. Working example, re-sliced 2026-12-28:
+  `Documents/Claude/starstack-cad-parts/printer_part_suggestions/frame_corner_bracket/v2_solid_zones/`.
 
 Approved changes go in as **Orca object settings**, never by editing the preset JSON. The presets stay exactly as the repo has them, so `PRINT_START` and the check are
 unaffected, and opening the job in Orca shows the changes on each object in the object list instead

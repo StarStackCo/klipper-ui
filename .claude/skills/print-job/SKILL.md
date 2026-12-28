@@ -17,8 +17,8 @@ clean, bed mesh with error handling, layer-shift logging. It only runs if the fi
 the StarStack Orca profile. On 2026-11-03 a chat sliced two Saber files with a `machine.json` it
 wrote itself (named "StarStack S1", but with a generic start G-code): they heated with plain
 `M190`/`M104` and skipped every check. **Never write or edit printer, process or filament JSON by
-hand, and never use an `.orca_printer` from Downloads. Use the repo profile.** Per-part changes
-(walls, infill, brim, layer height) are allowed as object settings; see "Per-part settings" below.
+hand, and never use an `.orca_printer` from Downloads. Use the repo profile.** Changing any setting
+for a part needs Sam's OK first; see "Settings: ask first" below.
 
 ## Rules
 - **Ask before starting a print, every time.** Say the file, material, time and plate, and wait for
@@ -73,6 +73,9 @@ Orca: `C:\Program Files\OrcaSlicer\orca-slicer.exe`. Profile: `klipper-ui/config
 `PLA`, `PETG`, `Hatchbox PLA`, `Hatchbox PETG`, `Overture PLA`, `Overture MATTE PLA`, `Silk PLA`,
 `95A TPU`).
 
+**Which process:** `0.20mm Balanced` by default. `0.20mm Strength` for parts that carry load,
+especially in PETG. Say which one you used. Any other process needs Sam's OK.
+
 ```bash
 W="$TEMP/orcat/job1"   # short path: Orca fails on long Windows paths
 python C:/Users/Sam/Documents/StarStack/klipper-ui/tools/orca_profile.py cli "$W" "0.20mm Balanced" "PLA" "High Temp Plate" "$PRESET"
@@ -91,10 +94,19 @@ Gotchas (Orca CLI, last checked on 2.4.2):
 - Check the plate fits the printer's build volume (step 0) and objects don't touch; `--arrange 1`
   places them.
 
-### Per-part settings (allowed)
-Sam approved this on 2026-11-03: a job may change settings for particular parts (walls, infill
-density or pattern, brim, layer height and the like) as **Orca object settings**, never by editing
-the preset JSON. The presets stay exactly as the repo has them, so `PRINT_START` and the check are
+### Settings: ask first
+Sam, 2026-12-28 (replaces the open permission of 2026-11-03): use the preset as it is. To change
+anything for a part (walls, infill, brim, supports, layer height), name the part, the setting and the
+reason, and wait for a yes. Then:
+- **Brims:** none by default. Propose one only for a part that really needs it (tall, tiny footprint),
+  part by part, never for the whole plate. Sam peels every one off by hand.
+- **Supports:** none by default. Reorient, split or redesign the part first. PETG supports are
+  miserable to remove. If one can't be avoided, show where it touches and how a tool or fingers
+  reach it to get it out. A support that can't be reached means the design is wrong.
+- **Solid infill:** only where it is needed, as a **mesh modifier** over that area, not a setting on
+  the whole part.
+
+Approved changes go in as **Orca object settings**, never by editing the preset JSON. The presets stay exactly as the repo has them, so `PRINT_START` and the check are
 unaffected, and opening the job in Orca shows the changes on each object in the object list instead
 of as a modified preset. Only set what differs from the preset. From the command line, list the
 parts in an assemble list instead of passing STLs:
@@ -112,10 +124,6 @@ parts in an assemble list instead of passing STLs:
 - Values are strings, as in the preset JSON. `need_arrange: true` places the parts.
 - Orca names each object after the path it was given, so copy the STLs into `$W` and use bare file
   names (`grip_core.stl` becomes `grip_core_1`, where a full path would become the object's name).
-- **Decide brims part by part, not for the whole plate.** Sam peels every brim off by hand and asked
-  (2026-11-05) for none where it isn't needed. Give a brim to tall parts and small footprints. Skip
-  short parts with good bed contact, such as thin flat rings. On a plate where other parts have a
-  brim, set `"brim_type": "no_brim"` on those objects.
 - Then run the step 2 check as usual. Example: `Documents/Claude/Verdigris Relic Saber/slice/slice.py`.
 
 ## 2. Check the G-code (must say OK)

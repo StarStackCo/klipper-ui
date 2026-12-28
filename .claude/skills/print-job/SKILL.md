@@ -104,6 +104,24 @@ reason, and wait for a yes. Then:
 - **Supports:** none by default. Reorient, split or redesign the part first. PETG supports are
   miserable to remove. If one can't be avoided, show where it touches and how a tool or fingers
   reach it to get it out. A support that can't be reached means the design is wrong.
+  - **Build plate only** unless Sam's OK says otherwise. Set `support_on_build_plate_only` to `1` on the
+    object every time: only `0.10mm Detail` has it on, the other three presets have it off.
+  - **Pick the smallest support that works, and say which in the ask:**
+    1. One or a few spots need it: **support enforcers** there, `support_type` `tree(manual)`. Only the
+       enforced spots get support.
+    2. Most overhangs need it, but some would print fine or trap the support: `tree(auto)` or
+       `normal(auto)` with **support blockers** on those spots.
+    3. Every overhang needs it: auto on the whole part, no modifiers.
+  - `enable_support` must be `1` in all three. An enforcer with supports off does nothing.
+  - **A normal enforcer ignores build plate only** and rests on the part. Use `tree(manual)`, which
+    obeys it, or keep the enforcer clear of anything with the part below it.
+  - Tree supports start on the plate but can lean in over the part, and stop short where they can't
+    reach. After slicing, look at the support in the preview: where it starts, that it reaches the
+    overhang, and that nothing else got any.
+  - Enforcers and blockers are made like the solid infill zone below: a second body in the 3MF, with
+    `subtype="support_enforcer"` or `"support_blocker"` and the support settings on the object.
+    A 3MF written by hand needs `<metadata name="OrcaSlicer">` with the version, or the command line exits -24.
+  - Tested in slices on 2026-12-28 (Orca 2.4.2 command line, Balanced, PLA), not in prints.
 - **Solid infill:** only where it is needed, as a **mesh modifier** over that area, not a setting on
   the whole part. Draw the zone as a second body in the CAD script and put both in one 3MF, the zone
   as `<part subtype="modifier_part">` in `Metadata/model_settings.config` with `sparse_infill_density`

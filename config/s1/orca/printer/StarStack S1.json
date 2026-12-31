@@ -192,10 +192,10 @@
     "printable_area": [
         "0x0",
         "180x0",
-        "180x175",
-        "0x175"
+        "180x180",
+        "0x180"
     ],
-    "printable_height": "164",
+    "printable_height": "180",
     "printer_agent": "",
     "printer_extruder_id": [
         "1"
@@ -224,7 +224,7 @@
         "0"
     ],
     "retract_lift_below": [
-        "163"
+        "179"
     ],
     "retract_lift_enforce": [
         "All Surfaces"

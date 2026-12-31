@@ -2,7 +2,8 @@
 # Deploy printer.cfg and/or the installer (macros, theme) to the Pi the way
 # .claude/skills/printer-config/deploy-to-pi.md says, then check Klipper and print a deploy log row.
 #   scripts/deploy-cfg.sh D-NNN [--cfg [file]] [--install [--branch dev]] [--dry-run]
-#   --cfg      copy config/s1/printer.cfg (or the given file) over the Pi's printer.cfg, keeping the Pi's
+#   --cfg      copy config/s1/printer.cfg, the production standard (or the given file; the prototype takes
+#              config/s1-proto/printer.cfg) over the Pi's printer.cfg, keeping the Pi's
 #              SAVE_CONFIG block; the old file is kept as printer.cfg.pre-dnnn
 #   --install  scripts/pi-install.sh --branch <branch> (macros, theme; install.sh restarts everything)
 #   --dry-run  show the Pi commands without running them
@@ -11,6 +12,7 @@ set -eo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PI="$ROOT/scripts/pi.sh"
 MOON=http://localhost:7125
+PROTO_SERIAL=E6647C7403679636   # the prototype S1's Micro4
 ID="" CFG="" INSTALL=0 BRANCH=dev DRY=0
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -37,14 +39,39 @@ if [ "$STATE" = printing ] || [ "$STATE" = paused ]; then echo "A print is $STAT
 
 if [ -n "$CFG" ]; then
   echo "== 2. printer.cfg from ${CFG#"$ROOT"/} (backup ~/printer_data/config/$BAK)"
+  # Printer type guard (D-173): config/<type>/printer.cfg only goes on a Pi installed with
+  # install.sh --printer=<type> (/var/lib/starstack/printer); config/bench only on a Pi with no type.
+  WANT=$(basename "$(dirname "$CFG")"); [ "$WANT" = bench ] && WANT=""
+  PIINFO=$("$PI" "cat /var/lib/starstack/printer 2>/dev/null; echo; [ -e ~/printer_data/config/starstack_s1_common.cfg ] && echo has-common; ls /dev/serial/by-id/ 2>/dev/null | grep -q '$PROTO_SERIAL' && echo proto-board; true")
+  TYPE=$(echo "$PIINFO" | sed -n 1p | tr -d '[:space:]')
+  echo "   printer type on the Pi: ${TYPE:-none}, file is for: ${WANT:-bench}"
+  if [ "$TYPE" != "$WANT" ]; then
+    echo "Wrong printer: this Pi is type '${TYPE:-none}', the file is for '${WANT:-bench}'."
+    echo "Deploy config/${TYPE:-bench}/printer.cfg, or set the type with install.sh --printer=<type> (sudo)."; exit 1; fi
+  # Second guard: the prototype's board is plugged in (USB id), in case its type is still the old 's1'.
+  if ! grep -q "$PROTO_SERIAL" "$CFG" && echo "$PIINFO" | grep -q proto-board; then
+    echo "This Pi runs the prototype S1's board: deploy config/s1-proto/printer.cfg to it."; exit 1; fi
+  if grep -q '^\[include starstack_s1_common.cfg\]' "$CFG" && ! echo "$PIINFO" | grep -q has-common; then
+    if [ $INSTALL = 0 ]; then
+      echo "The Pi has no starstack_s1_common.cfg yet: add --install (klipper-ui with the shared file) first."; exit 1; fi
+    git -C "$ROOT" fetch -q origin "$BRANCH" 2>/dev/null || true
+    if ! git -C "$ROOT" cat-file -e "origin/$BRANCH:config/s1_common.cfg" 2>/dev/null; then
+      echo "Branch '$BRANCH' on GitHub has no config/s1_common.cfg: installing it would leave Klipper without the shared file."; exit 1; fi
+  fi
   if [ $DRY = 1 ]; then echo "(dry-run) upload $(sha256sum "$CFG" | cut -c1-12), keep SAVE_CONFIG block"
   else
-    # Repo file without any SAVE_CONFIG block, then the Pi's own block (probe offsets, mesh) appended.
-    sed '/^#\*# <---- SAVE_CONFIG ---->/,$d' "$CFG" | "$PI" "cat > /tmp/printer.cfg.new && cd ~/printer_data/config &&
-      { [ -e $BAK ] && echo '   backup $BAK already exists, kept' || cp -p printer.cfg $BAK; } &&
-      sed -n '/^#\*# <---- SAVE_CONFIG ---->/,\$p' printer.cfg >> /tmp/printer.cfg.new &&
+    # Repo file with the Pi's own SAVE_CONFIG block (PID, probe, mesh); a new Pi with no block keeps the repo's
+    # starting PID, without which Klipper won't start.
+    # Klipper's marker is "#*# <----------------------- SAVE_CONFIG ----...>"; the old 4-dash pattern never matched.
+    M='^#\*# <-* SAVE_CONFIG -*>'
+    "$PI" "cat > /tmp/printer.cfg.new && cd ~/printer_data/config &&
+      { [ -e $BAK ] && echo '   backup $BAK already exists, kept' || { [ ! -e printer.cfg ] || cp -p printer.cfg $BAK; }; } &&
+      if grep -q '$M' printer.cfg 2>/dev/null; then
+        sed -i '/$M/,\$d' /tmp/printer.cfg.new &&
+        sed -n '/$M/,\$p' printer.cfg >> /tmp/printer.cfg.new
+      else echo '   no SAVE_CONFIG block on the Pi: keeping the repo starting values'; fi &&
       cp /tmp/printer.cfg.new printer.cfg && rm /tmp/printer.cfg.new &&
-      echo \"   installed, \$(grep -c '^#\*#' printer.cfg) SAVE_CONFIG lines kept\""
+      echo \"   installed, \$(grep -c '^#\*#' printer.cfg) SAVE_CONFIG lines in place\"" < "$CFG"
   fi
 fi
 
@@ -58,6 +85,8 @@ fi
 
 echo "== 4. Klipper ready?"
 pi "for i in \$(seq 30); do s=\$(curl -s -m 3 $MOON/printer/info | python3 -c 'import sys,json;print(json.load(sys.stdin)[\"result\"][\"state\"])' 2>/dev/null); [ \"\$s\" = ready ] && break; sleep 2; done
+# the board's sensor range check fires a few seconds after ready (unplugged sensor, ADC out of range): look again
+[ \"\$s\" = ready ] && sleep 6 && s=\$(curl -s -m 3 $MOON/printer/info | python3 -c 'import sys,json;print(json.load(sys.stdin)[\"result\"][\"state\"])' 2>/dev/null)
 echo \"   state: \${s:-no reply}\"; curl -s $MOON/printer/info | python3 -c 'import sys,json;m=json.load(sys.stdin)[\"result\"][\"state_message\"];print(\"   \"+m.splitlines()[0])' 2>/dev/null
 e=\$(tac ~/printer_data/logs/klippy.log | sed '/^Start printer at/q' | tac | sed '/^===== Config file/,/^=======================$/d' | grep -iE 'error|!!|warning' | tail -10)
 echo '   klippy.log errors since the restart:'; echo \"\${e:-none}\" | sed 's/^/   /'"

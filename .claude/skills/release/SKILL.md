@@ -17,11 +17,8 @@ release reaches every printer on its next "Update everything". The script is `sc
    checklist, then `scripts/pin-versions.sh` and commit `update/versions.conf` on `dev`.
 4. **Both repos clean, on `dev`, pushed.** The script refuses otherwise. Check the fork too: its local `dev`
    can hold commits that only went to `bench`.
-5. **Review what goes out** (D-136), last, so nothing lands after it. `git fetch` both repos, then
-   a subagent with fresh context reviews `git diff origin/main...origin/dev` against `REVIEW.md`, and the
-   fork's `git diff origin/starstack...origin/dev` against the fork's `REVIEW.md`. Use the `origin/` names:
-   the script never updates local `main` or `starstack`, so they are far behind. Show the user the count;
-   every Important finding is fixed on `dev` (back to step 4) or accepted by the user.
+5. **Review what goes out** with the `branch-review` skill (D-136), last, so nothing lands after it. A fixed
+   Important finding goes back to step 4.
 6. **Run** `scripts/release.sh vX.Y.Z "what changed"` from klipper-ui. For each repo with new commits it
    opens the PR, waits for CI, merges, levels `dev` with stable, then tags klipper-ui `main`.
 7. **Log it**: a build/deploy log row in `docs/DECISIONS.md` (PR numbers, tag, stable commits).

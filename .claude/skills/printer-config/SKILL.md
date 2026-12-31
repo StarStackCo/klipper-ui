@@ -29,8 +29,16 @@ Commissioning a printer from scratch, or after a board or wiring change: [commis
 - **Moonraker `trusted_clients` lists every private range**: `10.0.0.0/8`, `172.16.0.0/12`,
   `192.168.0.0/16`, `169.254.0.0/16`, `127.0.0.0/8`, `FE80::/10` (plus `::1/128`). Never one subnet: that
   locked the user out three times. Supersedes D-014's single `192.168.0.0/24` (D-102).
-- **`config/s1/` is the old prototype**, not the production S1 (user, D-102). Its travel and speed limits
-  are that machine's (Q-050). Production dimensions and specs: check the claude.ai project, don't assume.
+- **`config/s1/` is the production standard**, the old prototype is `config/s1-proto/` (D-172,
+  replaces D-102 point 3). Values marked `NEW-S1` are safe starting values until measured on the new
+  printer. Published dimensions and specs: check the claude.ai project, don't assume.
+- **Shared vs per-printer (D-174).** A change every S1 should get goes in `config/s1_common.cfg`
+  (reaches the printers with the next klipper-ui update, so it needs a bench or S1 run before release, like
+  macros). Only per-printer values (serial, motor ports, travel, z_offset, SGTHRS, mesh area, park, brush,
+  homing spot) go in `config/<type>/printer.cfg`. Never put an option SAVE_CONFIG writes (PID, `z_offset`)
+  in the shared file: Klipper refuses SAVE_CONFIG when an included file sets it.
+- **Printer type guard.** `deploy-cfg.sh` reads `/var/lib/starstack/printer` and refuses any other folder's
+  file; the prototype's board serial is a second check. Set a type with `install.sh --printer=<type>`.
 - **TMC `run_current` is RMS, not peak** (user, D-102). Convert motor datasheet peak ratings before setting it.
 - **Macro names with letters then a digit** (`_S1_PAUSE_FAN`) run as command `_S1`, so they silently never
   ran. Use names without digits; `check_macros.py` rejects them (D-089). Same for `rename_existing` targets.
@@ -40,6 +48,9 @@ Commissioning a printer from scratch, or after a board or wiring change: [commis
   sets temperatures itself; keep `M140 S[...]` and `M104 S0` before `PRINT_START`
   (`config/s1/orca-start-gcode.txt`, D-089, Run 9). Changing PRINT_START's parameters means the user
   re-pastes the start G-code in Orca.
+- **Two Orca printer presets.** `StarStack S1` (new standard, 180 mm cube) and `StarStack S1 Prototype`, which
+  is stored as only its build volume over the main one (`tools/orca_profile.py`). Change shared settings in the
+  main preset only; a bed size or height change goes in the preset of that printer type.
 - **Pressure advance lives per filament in Orca.** The file's `SET_PRESSURE_ADVANCE` overrides printer.cfg
   (0.04 from the PETG profile vs 0.025 in the config, D-094). Tune it in the Orca filament profile.
 - **The slicer owns acceleration.** Orca sends `SET_VELOCITY_LIMIT ACCEL=` thousands of times per print, so

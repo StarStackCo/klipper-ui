@@ -824,3 +824,15 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 | Baseline plate (cube and Benchy), default and inner wall 4000, outer wall 1000 | ✅ | No layer shift. User compared the Benchy with the earlier 2500 / 500 print and kept the new settings |
 | Surface compared from photos (not measured) | ⚠️ | Possible faint ringing beside the bow hole and thin horizontal lines on the cabin; the old print was out of focus in the comparison photo, so not attributed |
 | Sliced estimates only, same plate, both at cap 16: 2500 / 500 against 4000 / 1000 | ⚠️ | 1h44 to 1h32. The earlier 2500 / 500 print used for the comparison was sliced at cap 12 |
+
+## Run NEW planetary flow: length check and PLA max flow, 2026-12-30 (`starstack-s1-prototype`, planetary 8:1 extruder, Hatchbox PLA, 220 C)
+
+Same max flow file as the Galileo's Run 38 (`Maxflow PLA proto.gcode`, 8 to 20 mm³/s, flow about 8 + 0.5 x height in mm). Heights are the user's.
+
+| Check | Result | Notes |
+|---|---|---|
+| 100 mm extrude at 1 mm/s, `rotation_distance` 49.04 | ❌ | 22.4 mm of a 120 mm mark left: 97.6 mm fed |
+| Same, 47.86 | ✅ | 20.29 mm left: 99.71 mm fed |
+| Max flow, 0.75 A | ⚠️ | Walls thin from 15.5 mm (15.75 mm³/s), clicking by 17 mm (16.5). Galileo: skipping at about 21 mm (18.5), thinning not recorded |
+| Max flow, 0.75 A, idler tension raised | ⚠️ | Same heights. Length check not repeated after the tension change |
+| Max flow, 0.85 A | ⚠️ | Walls thin from the same height, no skipping up to 24 mm (20 mm³/s), canceled for gaps. Motor a little too hot to the touch (user), so back to 0.75 A |

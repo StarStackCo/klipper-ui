@@ -837,7 +837,7 @@ Max flow file already on the printer from the Galileo tests, taken to be Run 38'
 | Max flow, 0.75 A, idler tension raised | ⚠️ | Same heights. Length check not repeated after the tension change |
 | Max flow, 0.85 A | ⚠️ | Walls thin from the same height, no skipping up to 24 mm (20 mm³/s), canceled for gaps. Motor a little too hot to the touch (user), so back to 0.75 A |
 
-## Run NEW update-stop: update page beside STOP, 2026-12-31 (`starstack-s1-prototype`, fork `update-stop` 9fbee26c, idle, heaters off)
+## Run 44: update page beside STOP, 2026-12-31 (`starstack-s1-prototype`, fork `update-stop` 9fbee26c, idle, heaters off)
 
 The user updated only Mainsail (v2.19.0 to v2.20.0) from Mainsail. It took about 2 s, so the taps were done on "Update finished" before Close, when the touchscreen still counts the update as running.
 

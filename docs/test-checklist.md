@@ -827,7 +827,7 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 
 ## Run NEW planetary flow: length check and PLA max flow, 2026-12-30 (`starstack-s1-prototype`, planetary 8:1 extruder, Hatchbox PLA, 220 C)
 
-Same max flow file as the Galileo's Run 38 (`Maxflow PLA proto.gcode`, 8 to 20 mm³/s, flow about 8 + 0.5 x height in mm). Heights are the user's.
+Max flow file already on the printer from the Galileo tests, taken to be Run 38's (`Maxflow PLA proto.gcode`, 8 to 20 mm³/s, flow about 8 + 0.5 x height in mm). Heights are the user's.
 
 | Check | Result | Notes |
 |---|---|---|

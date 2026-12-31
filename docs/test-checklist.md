@@ -836,3 +836,17 @@ Max flow file already on the printer from the Galileo tests, taken to be Run 38'
 | Max flow, 0.75 A | ⚠️ | Walls thin from 15.5 mm (15.75 mm³/s), clicking by 17 mm (16.5). Galileo: skipping at about 21 mm (18.5), thinning not recorded |
 | Max flow, 0.75 A, idler tension raised | ⚠️ | Same heights. Length check not repeated after the tension change |
 | Max flow, 0.85 A | ⚠️ | Walls thin from the same height, no skipping up to 24 mm (20 mm³/s), canceled for gaps. Motor a little too hot to the touch (user), so back to 0.75 A |
+
+## Run 44: update page beside STOP, 2026-12-31 (`starstack-s1-prototype`, fork `update-stop` 9fbee26c, idle, heaters off)
+
+The user updated only Mainsail (v2.19.0 to v2.20.0) from Mainsail. It took about 2 s, so the taps were done on "Update finished" before Close, when the touchscreen still counts the update as running.
+
+| Check | Result | Notes |
+|---|---|---|
+| Page opens beside the rail | ✅ | Over Home, with the log and Close. Fits 480x320 without a page scroll bar (screenshot) |
+| STOP visible, other four icons dimmed | ✅ | Screenshot |
+| STOP opens "Emergency stop?", Go back returns to the page | ✅ | User and touchscreen log. STOP NOW not pressed |
+| Another page opened over it closes again | Not tested | Tapping the title bar temperature opens nothing on this printer, and its logs show it never has. Logic test only |
+| Close goes back to Home | ✅ | User and log. Tapping the rail icons afterwards not confirmed |
+| Klipper restart mid-update, failed update, 300 s Close, prints refused | Not tested | Read in code. The logic test covers the print refusal |
+| Errors in the touchscreen log | ✅ None | |

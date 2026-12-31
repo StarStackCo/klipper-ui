@@ -825,7 +825,7 @@ Reading so far: the gappy first layer in Run 31 went away when the stiff old X a
 | Surface compared from photos (not measured) | ⚠️ | Possible faint ringing beside the bow hole and thin horizontal lines on the cabin; the old print was out of focus in the comparison photo, so not attributed |
 | Sliced estimates only, same plate, both at cap 16: 2500 / 500 against 4000 / 1000 | ⚠️ | 1h44 to 1h32. The earlier 2500 / 500 print used for the comparison was sliced at cap 12 |
 
-## Run NEW planetary flow: length check and PLA max flow, 2026-12-30 (`starstack-s1-prototype`, planetary 8:1 extruder, Hatchbox PLA, 220 C)
+## Run 43: length check and PLA max flow, 2026-12-30 (`starstack-s1-prototype`, planetary 8:1 extruder, Hatchbox PLA, 220 C)
 
 Max flow file already on the printer from the Galileo tests, taken to be Run 38's (`Maxflow PLA proto.gcode`, 8 to 20 mm³/s, flow about 8 + 0.5 x height in mm). Heights are the user's.
 
